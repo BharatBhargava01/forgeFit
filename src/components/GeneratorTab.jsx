@@ -1,10 +1,12 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Zap, Brain, Play, Save, RotateCcw, Check, Flame, Trash2, X, Plus, Search, GripVertical, Dumbbell, Shield, Heart, Bolt, Target } from 'lucide-react';
-import { getAllExercises, MUSCLE_GROUPS, EQUIPMENT } from '@/lib/data';
+import { Dumbbell, Check, RotateCcw, Plus, Trash2, GripVertical, Search, X, Play, Save, AlertCircle } from 'lucide-react';
+import { MUSCLE_GROUPS, EQUIPMENT, filterExercises, EXERCISES, getRandomExercises, SPLIT_TYPES, getAllExercises } from '@/lib/data';
+import ExerciseName from '@/components/ExerciseName';
 import { generateWorkout } from '@/lib/generator';
 import { saveWorkout } from '@/lib/storage';
 import { useGamification } from '@/context/GamificationContext';
+import { Button, Select, Badge, EmptyState, Skeleton } from '@/components/ui';
 
 export default function GeneratorTab({ onStartWorkout, showToast, prefilledWorkout, clearPrefill, prefilledMuscles, clearPrefilledMuscles, user, onSignInClick }) {
   const { gamification, levelProgress } = useGamification();
@@ -449,102 +451,35 @@ export default function GeneratorTab({ onStartWorkout, showToast, prefilledWorko
 
   return (
     <>
-      {/* Main Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
-        {/* Controls Column */}
-        <div className="lg:col-span-5 space-y-6">
-          <div className="glass-card rounded-2xl p-6 space-y-6 shadow-xl">
-            
-             {/* Target Muscles */}
-            <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-semibold tracking-wider uppercase text-text-muted">
-                  Target Muscle Groups
-                </span>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Plain Configuration Form */}
+        <div className="lg:col-span-5">
+          <div className="border border-border rounded-lg bg-surface p-5 space-y-5">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-text-secondary">Target muscles</span>
                 {selectedMuscles.length > 0 && (
                   <button
+                    type="button"
                     onClick={() => setSelectedMuscles([])}
-                    className="text-[10px] text-accent-rose hover:underline font-bold transition-all cursor-pointer"
+                    className="text-xs text-text-muted hover:text-text-primary cursor-pointer"
                   >
-                    Clear All
+                    Clear
                   </button>
                 )}
               </div>
-
-              {/* Visual Interactive Muscle Selector */}
-              <div className="p-4 rounded-2xl bg-white/2 border border-white/5 flex flex-col items-center select-none">
-                <div className="flex gap-4 items-center justify-center">
-                  {/* Front View */}
-                  <div className="flex flex-col items-center">
-                    <span className="text-[9px] text-text-muted font-black uppercase tracking-wider mb-2">Front</span>
-                    <svg viewBox="50 20 100 210" className="w-[100px] h-[200px]">
-                      {/* Body outline silhouette */}
-                      <circle cx="100" cy="30" r="10" fill="var(--heatmap-outline-fill, rgba(255,255,255,0.03))" stroke="var(--heatmap-outline-stroke, rgba(255,255,255,0.06))" strokeWidth="1" />
-                      <polygon points="97,40 103,40 102,52 98,52" fill="var(--heatmap-outline-fill, rgba(255,255,255,0.03))" stroke="var(--heatmap-outline-stroke, rgba(255,255,255,0.06))" strokeWidth="1" />
-                      <polygon points="94,108 105,108 105,122 95,122" fill="var(--heatmap-outline-fill, rgba(255,255,255,0.03))" stroke="var(--heatmap-outline-stroke, rgba(255,255,255,0.06))" strokeWidth="1" />
-                      <polygon points="78,220 86,220 86,228 74,228" fill="var(--heatmap-outline-fill, rgba(255,255,255,0.03))" stroke="var(--heatmap-outline-stroke, rgba(255,255,255,0.06))" strokeWidth="1" />
-                      <polygon points="122,220 114,220 114,228 126,228" fill="var(--heatmap-outline-fill, rgba(255,255,255,0.03))" stroke="var(--heatmap-outline-stroke, rgba(255,255,255,0.06))" strokeWidth="1" />
-                      
-                      {muscleGroupsFront.map(mg => (
-                        <g
-                          key={mg.name}
-                          onMouseEnter={() => setHoveredMuscle(mg.label)}
-                          onMouseLeave={() => setHoveredMuscle(null)}
-                          onClick={() => handleMuscleClick(mg.name)}
-                        >
-                          {mg.paths.map((p, idx) => (
-                            <path key={idx} d={p} style={getMuscleStyle(mg.name)} />
-                          ))}
-                        </g>
-                      ))}
-                    </svg>
-                  </div>
-
-                  {/* Back View */}
-                  <div className="flex flex-col items-center">
-                    <span className="text-[9px] text-text-muted font-black uppercase tracking-wider mb-2">Back</span>
-                    <svg viewBox="250 20 100 210" className="w-[100px] h-[200px]">
-                      {/* Body outline silhouette */}
-                      <circle cx="300" cy="30" r="10" fill="var(--heatmap-outline-fill, rgba(255,255,255,0.03))" stroke="var(--heatmap-outline-stroke, rgba(255,255,255,0.06))" strokeWidth="1" />
-                      <polygon points="297,40 303,40 302,52 298,52" fill="var(--heatmap-outline-fill, rgba(255,255,255,0.03))" stroke="var(--heatmap-outline-stroke, rgba(255,255,255,0.06))" strokeWidth="1" />
-                      <polygon points="294,108 306,108 305,126 295,126" fill="var(--heatmap-outline-fill, rgba(255,255,255,0.03))" stroke="var(--heatmap-outline-stroke, rgba(255,255,255,0.06))" strokeWidth="1" />
-                      <polygon points="278,220 286,220 286,228 274,228" fill="var(--heatmap-outline-fill, rgba(255,255,255,0.03))" stroke="var(--heatmap-outline-stroke, rgba(255,255,255,0.06))" strokeWidth="1" />
-                      <polygon points="322,220 314,220 314,228 326,228" fill="var(--heatmap-outline-fill, rgba(255,255,255,0.03))" stroke="var(--heatmap-outline-stroke, rgba(255,255,255,0.06))" strokeWidth="1" />
-                      
-                      {muscleGroupsBack.map(mg => (
-                        <g
-                          key={mg.name}
-                          onMouseEnter={() => setHoveredMuscle(mg.label)}
-                          onMouseLeave={() => setHoveredMuscle(null)}
-                          onClick={() => handleMuscleClick(mg.name)}
-                        >
-                          {mg.paths.map((p, idx) => (
-                            <path key={idx} d={p} style={getMuscleStyle(mg.name)} />
-                          ))}
-                        </g>
-                      ))}
-                    </svg>
-                  </div>
-                </div>
-
-                <div className="text-[10px] text-text-muted mt-2 text-center h-4 font-semibold">
-                  {hoveredMuscle ? `Toggle: ${hoveredMuscle}` : 'Click body parts to select target muscles'}
-                </div>
-              </div>
-
-              {/* Text chips list */}
-              <div className="flex flex-wrap gap-2 pt-1">
-                {MUSCLE_GROUPS.filter(m => m !== 'Full Body').map(muscle => {
+              <div className="flex flex-wrap gap-1.5">
+                {MUSCLE_GROUPS.filter((m) => m !== 'Full Body').map((muscle) => {
                   const active = selectedMuscles.includes(muscle);
                   return (
                     <button
                       key={muscle}
+                      type="button"
                       onClick={() => toggleMuscle(muscle)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all duration-200 cursor-pointer ${
+                      className={`px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors duration-150 cursor-pointer ${
                         active
-                          ? 'bg-accent-purple/20 border-accent-purple text-white'
-                          : 'bg-white/5 border-white/5 text-text-secondary hover:border-white/10 hover:text-white'
+                          ? 'bg-accent-subtle border-accent text-accent'
+                          : 'bg-background border-border text-text-secondary hover:text-text-primary hover:border-border-strong'
                       }`}
                     >
                       {muscle}
@@ -554,92 +489,81 @@ export default function GeneratorTab({ onStartWorkout, showToast, prefilledWorko
               </div>
             </div>
 
-            {/* Training Goal */}
-            <div className="space-y-3">
-              <span className="text-sm font-semibold tracking-wider uppercase text-text-muted">
-                Training Goal
-              </span>
-              <select
-                value={goal}
-                onChange={(e) => setGoal(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-accent-purple transition-colors cursor-pointer text-sm"
-              >
-                <option value="hypertrophy" className="bg-[#12121a] text-white">Hypertrophy (Muscle Growth)</option>
-                <option value="strength" className="bg-[#12121a] text-white">Strength (Max Power)</option>
-                <option value="endurance" className="bg-[#12121a] text-white">Endurance (Stamina)</option>
-                <option value="fat-loss" className="bg-[#12121a] text-white">Fat Loss (Definition)</option>
-                <option value="powerlifting" className="bg-[#12121a] text-white">Powerlifting (Max Strength)</option>
-                <option value="cardio-conditioning" className="bg-[#12121a] text-white">Cardio / Conditioning</option>
-                <option value="mobility-flexibility" className="bg-[#12121a] text-white">Mobility / Flexibility</option>
-              </select>
-            </div>
+            <Select
+              id="gen-goal"
+              label="Goal"
+              value={goal}
+              onChange={(e) => setGoal(e.target.value)}
+            >
+              <option value="hypertrophy">Hypertrophy</option>
+              <option value="strength">Strength</option>
+              <option value="endurance">Endurance</option>
+              <option value="fat-loss">Fat loss</option>
+              <option value="powerlifting">Powerlifting</option>
+              <option value="cardio-conditioning">Conditioning</option>
+              <option value="mobility-flexibility">Mobility</option>
+            </Select>
 
-            {/* Duration */}
-            <div className="space-y-3">
-              <span className="text-sm font-semibold tracking-wider uppercase text-text-muted">
-                Target Duration
-              </span>
-              <div className="flex gap-2">
-                {durationOptions.map(mins => {
+            <div className="space-y-1.5">
+              <span className="block text-xs font-medium text-text-secondary">Session length</span>
+              <div className="grid grid-cols-5 gap-1.5">
+                {durationOptions.map((mins) => {
                   const active = duration === mins;
                   return (
                     <button
                       key={mins}
+                      type="button"
                       onClick={() => setDuration(mins)}
-                      className={`flex-1 py-2.5 rounded-lg text-sm font-medium border transition-all duration-200 cursor-pointer ${
+                      className={`py-2 rounded-md text-xs font-medium border tabular-nums transition-colors duration-150 cursor-pointer ${
                         active
-                          ? 'bg-accent-indigo/20 border-accent-indigo text-white font-bold'
-                          : 'bg-white/5 border-white/5 text-text-secondary hover:border-white/10 hover:text-white'
+                          ? 'bg-accent-subtle border-accent text-accent'
+                          : 'bg-background border-border text-text-secondary hover:text-text-primary'
                       }`}
                     >
-                      {mins} min
+                      {mins}m
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Difficulty */}
-            <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-semibold tracking-wider uppercase text-text-muted">
-                  Difficulty Level
-                </span>
-                <span className="text-sm font-bold text-accent-purple">
-                  {difficultyLabels[difficulty]}
-                </span>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium text-text-secondary">Difficulty</span>
+                <span className="text-text-primary font-medium">{difficultyLabels[difficulty]}</span>
               </div>
-              <input
-                type="range"
-                min="1"
-                max="3"
-                value={difficulty}
-                onChange={(e) => setDifficulty(parseInt(e.target.value))}
-                className="w-full h-2 rounded-lg bg-white/10 appearance-none cursor-pointer accent-accent-purple"
-              />
-              <div className="flex justify-between text-xs text-text-muted font-medium">
-                <span>Beginner</span>
-                <span>Intermediate</span>
-                <span>Advanced</span>
+              <div className="grid grid-cols-3 gap-1.5">
+                {[1, 2, 3].map((lvl) => (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => setDifficulty(lvl)}
+                    className={`py-2 rounded-md text-xs font-medium border transition-colors duration-150 cursor-pointer ${
+                      difficulty === lvl
+                        ? 'bg-accent-subtle border-accent text-accent'
+                        : 'bg-background border-border text-text-secondary hover:text-text-primary'
+                    }`}
+                  >
+                    {difficultyLabels[lvl]}
+                  </button>
+                ))}
               </div>
             </div>
 
-            {/* Available Equipment */}
-            <div className="space-y-3">
-              <span className="text-sm font-semibold tracking-wider uppercase text-text-muted">
-                Available Equipment
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {EQUIPMENT.map(eq => {
+            <div className="space-y-1.5">
+              <span className="block text-xs font-medium text-text-secondary">Equipment</span>
+              <div className="flex flex-wrap gap-1.5">
+                {EQUIPMENT.map((eq) => {
                   const active = selectedEquipment.includes(eq);
                   return (
                     <button
                       key={eq}
+                      type="button"
                       onClick={() => toggleEquipment(eq)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all duration-200 cursor-pointer ${
+                      className={`px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors duration-150 cursor-pointer ${
                         active
-                          ? 'bg-accent-indigo/20 border-accent-indigo text-white'
-                          : 'bg-white/5 border-white/5 text-text-secondary hover:border-white/10 hover:text-white'
+                          ? 'bg-accent-subtle border-accent text-accent'
+                          : 'bg-background border-border text-text-secondary hover:text-text-primary'
                       }`}
                     >
                       {eq}
@@ -647,391 +571,229 @@ export default function GeneratorTab({ onStartWorkout, showToast, prefilledWorko
                   );
                 })}
               </div>
-              <p className="text-[11px] text-text-muted">Leave empty to include all equipment</p>
+              <p className="text-xs text-text-muted">Leave unselected to include all equipment.</p>
             </div>
 
-            {/* AI Toggle */}
-            <div className="flex items-center justify-between py-4 border-t border-white/5">
-              <div className="flex flex-col gap-0.5">
-                <span className="text-sm font-bold text-white flex items-center gap-2">
-                  Use AI Generator 🧠
-                  <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-accent-purple/10 text-accent-purple border border-accent-purple/20 tracking-wider">
-                    Gemini AI
-                  </span>
-                </span>
-                <span className="text-xs text-text-secondary">Generates a unique workout with Gemini</span>
+            <div className="flex items-center justify-between pt-3 border-t border-border">
+              <div>
+                <span className="text-sm font-medium text-text-primary block">Use AI planner</span>
+                <span className="text-xs text-text-muted">Generates a custom plan via Gemini</span>
               </div>
               <label className="relative inline-flex items-center cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={useAI}
-                  onChange={(e) => {
-                    setUseAI(e.target.checked);
-                  }}
+                  onChange={(e) => setUseAI(e.target.checked)}
                   className="sr-only peer"
                 />
-                <div className="w-11 h-6 bg-white/5 border border-white/10 peer-focus:outline-none rounded-full peer peer-checked:bg-gradient-to-r peer-checked:from-accent-indigo peer-checked:to-accent-purple peer-checked:border-transparent transition-all duration-300 relative after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:shadow-sm after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                <div className="w-10 h-5 bg-surface-subtle border border-border rounded-full peer peer-checked:bg-accent peer-checked:border-accent transition-colors duration-150 relative after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-transform peer-checked:after:translate-x-5" />
               </label>
             </div>
 
-            {/* Generate Button */}
-            <button
+            <Button
+              variant="primary"
+              size="lg"
               onClick={handleGenerate}
-              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-accent-indigo via-accent-purple to-accent-cyan hover:opacity-90 font-bold text-white shadow-lg shadow-accent-purple/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              disabled={loading}
+              className="w-full"
             >
-              <Zap className="w-5 h-5 fill-white" />
-              Generate Workout
-            </button>
-
+              {loading ? 'Generating plan...' : 'Generate plan'}
+            </Button>
           </div>
         </div>
 
         {/* Results Column */}
         <div className="lg:col-span-7">
           {loading && agentProgress ? (
-            /* Multi-Agent Live Stepper Loading State */
-            <div className="glass-card rounded-2xl p-6 space-y-6 bg-[#0c0c12] shadow-xl border border-accent-purple/20 animate-slide-up text-white animate-fade-in">
-              <div className="text-center pb-4 border-b border-white/5">
-                <div className="inline-flex p-3 rounded-full bg-accent-purple/10 border border-accent-purple/20 mb-3 text-accent-purple animate-pulse">
-                  <Dumbbell className="w-8 h-8" />
-                </div>
-                <h4 className="font-heading font-extrabold text-xl text-white">Running Multi-Agent AI Workout Pipeline</h4>
-                <p className="text-xs text-text-secondary mt-1">Four collaborative agents are creating and auditing your workout session.</p>
+            <div className="border border-border rounded-lg bg-surface p-5 space-y-4">
+              <div>
+                <h3 className="text-sm font-semibold text-text-primary">Generating plan</h3>
+                <p className="text-xs text-text-muted mt-0.5">{agentProgress.currentMessage}</p>
               </div>
-
-              {/* Stepper */}
-              <div className="space-y-6 py-2 text-left max-w-md mx-auto">
-                {/* Step 1: Planner */}
-                <div className="flex items-start gap-4">
-                  <div className="flex flex-col items-center">
-                    <div className={`w-8 h-8 rounded-full border flex items-center justify-center font-bold text-xs transition-all duration-300 ${
-                      agentProgress.planner === 'done' ? 'bg-accent-emerald border-accent-emerald text-black' :
-                      agentProgress.planner === 'running' ? 'bg-accent-purple border-accent-purple text-white animate-pulse' :
-                      'bg-white/5 border-white/10 text-text-muted'
-                    }`}>
-                      {agentProgress.planner === 'done' ? <Check className="w-4 h-4 text-black stroke-[3px]" /> : '1'}
+              <div className="space-y-2.5 text-xs">
+                {[
+                  { key: 'planner', label: '1. Structure & split' },
+                  { key: 'selector', label: '2. Exercise selection' },
+                  { key: 'optimizer', label: '3. Volume & rest' },
+                  { key: 'reviewer', label: '4. Safety review' },
+                ].map((step) => {
+                  const st = agentProgress[step.key];
+                  return (
+                    <div key={step.key} className="flex items-center justify-between py-1.5 border-b border-border last:border-b-0">
+                      <span className={st === 'done' ? 'text-text-primary font-medium' : 'text-text-muted'}>
+                        {step.label}
+                      </span>
+                      <Badge tone={st === 'done' ? 'success' : st === 'running' ? 'accent' : 'neutral'}>
+                        {st === 'done' ? 'Done' : st === 'running' ? 'Running' : 'Pending'}
+                      </Badge>
                     </div>
-                    <div className="w-0.5 h-10 bg-white/10 my-1"></div>
-                  </div>
-                  <div>
-                    <h5 className={`font-bold text-sm ${agentProgress.planner === 'running' ? 'text-accent-purple' : agentProgress.planner === 'done' ? 'text-white' : 'text-text-muted'}`}>
-                      Agent 1: Workout Architect (Planner)
-                    </h5>
-                    <p className="text-xs text-text-secondary mt-0.5">Designs muscle distribution, focus style, and exercise slots.</p>
-                  </div>
-                </div>
-
-                {/* Step 2: Selector */}
-                <div className="flex items-start gap-4">
-                  <div className="flex flex-col items-center">
-                    <div className={`w-8 h-8 rounded-full border flex items-center justify-center font-bold text-xs transition-all duration-300 ${
-                      agentProgress.selector === 'done' ? 'bg-accent-emerald border-accent-emerald text-black' :
-                      agentProgress.selector === 'running' ? 'bg-accent-purple border-accent-purple text-white animate-pulse' :
-                      'bg-white/5 border-white/10 text-text-muted'
-                    }`}>
-                      {agentProgress.selector === 'done' ? <Check className="w-4 h-4 text-black stroke-[3px]" /> : '2'}
-                    </div>
-                    <div className="w-0.5 h-10 bg-white/10 my-1"></div>
-                  </div>
-                  <div>
-                    <h5 className={`font-bold text-sm ${agentProgress.selector === 'running' ? 'text-accent-purple' : agentProgress.selector === 'done' ? 'text-white' : 'text-text-muted'}`}>
-                      Agent 2: Exercise Matcher (Selector)
-                    </h5>
-                    <p className="text-xs text-text-secondary mt-0.5">Fills blueprint slots with the best biomechanical matching exercises.</p>
-                  </div>
-                </div>
-
-                {/* Step 3: Optimizer */}
-                <div className="flex items-start gap-4">
-                  <div className="flex flex-col items-center">
-                    <div className={`w-8 h-8 rounded-full border flex items-center justify-center font-bold text-xs transition-all duration-300 ${
-                      agentProgress.optimizer === 'done' ? 'bg-accent-emerald border-accent-emerald text-black' :
-                      agentProgress.optimizer === 'running' ? 'bg-accent-purple border-accent-purple text-white animate-pulse' :
-                      'bg-white/5 border-white/10 text-text-muted'
-                    }`}>
-                      {agentProgress.optimizer === 'done' ? <Check className="w-4 h-4 text-black stroke-[3px]" /> : '3'}
-                    </div>
-                    <div className="w-0.5 h-10 bg-white/10 my-1"></div>
-                  </div>
-                  <div>
-                    <h5 className={`font-bold text-sm ${agentProgress.optimizer === 'running' ? 'text-accent-purple' : agentProgress.optimizer === 'done' ? 'text-white' : 'text-text-muted'}`}>
-                      Agent 3: Intensity & Recovery Optimizer
-                    </h5>
-                    <p className="text-xs text-text-secondary mt-0.5">Customizes sets, reps, rest times, and coaching tips.</p>
-                  </div>
-                </div>
-
-                {/* Step 4: Reviewer */}
-                <div className="flex items-start gap-4">
-                  <div className="flex flex-col items-center">
-                    <div className={`w-8 h-8 rounded-full border flex items-center justify-center font-bold text-xs transition-all duration-300 ${
-                      agentProgress.reviewer === 'done' ? 'bg-accent-emerald border-accent-emerald text-black' :
-                      agentProgress.reviewer === 'running' ? 'bg-accent-purple border-accent-purple text-white animate-pulse' :
-                      'bg-white/5 border-white/10 text-text-muted'
-                    }`}>
-                      {agentProgress.reviewer === 'done' ? <Check className="w-4 h-4 text-black stroke-[3px]" /> : '4'}
-                    </div>
-                  </div>
-                  <div>
-                    <h5 className={`font-bold text-sm ${agentProgress.reviewer === 'running' ? 'text-accent-purple' : agentProgress.reviewer === 'done' ? 'text-white' : 'text-text-muted'}`}>
-                      Agent 4: Safety Auditor (Reviewer)
-                    </h5>
-                    <p className="text-xs text-text-secondary mt-0.5">Reviews workout safety, flags injuries, and titles/describes the workout.</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Status Message */}
-              <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 text-center text-xs text-text-secondary font-medium">
-                <span className="text-accent-purple font-bold">Status:</span> {agentProgress.currentMessage}
+                  );
+                })}
               </div>
             </div>
           ) : loading ? (
-            /* Skeleton Loading State */
-            <div className="glass-card rounded-2xl p-6 space-y-6 shadow-xl animate-pulse">
-              <div className="flex justify-between items-center">
-                <div className="space-y-2">
-                  <div className="h-6 w-32 bg-white/10 rounded"></div>
-                  <div className="h-4 w-48 bg-white/10 rounded"></div>
-                </div>
-                <div className="h-8 w-24 bg-white/10 rounded-lg"></div>
-              </div>
-              <div className="space-y-4">
-                {[1, 2, 3, 4].map(idx => (
-                  <div key={idx} className="h-20 w-full bg-white/5 rounded-xl border border-white/5"></div>
-                ))}
-              </div>
+            <div className="border border-border rounded-lg bg-surface p-5 space-y-3">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
             </div>
           ) : workoutResult ? (
-            /* Result Presentation */
-            <div className="glass-card rounded-2xl p-4 sm:p-6 space-y-6 shadow-xl animate-fade-in max-w-full overflow-hidden">
-              <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 pb-4 border-b border-white/5">
+            <div className="border border-border rounded-lg bg-surface overflow-hidden">
+              <div className="p-4 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-heading font-extrabold text-2xl text-white">
-                    {workoutResult.name || 'Your Custom Workout'}
+                  <span className="text-xs text-text-muted block">Generated plan</span>
+                  <h3 className="text-base font-semibold text-text-primary">
+                    {workoutResult.name || 'Workout plan'}
                   </h3>
-                  <p className="text-text-secondary text-sm mt-1">
+                  <p className="text-xs text-text-muted tabular-nums mt-0.5">
                     {workoutResult.totalExercises || workoutResult.exercises?.length} exercises · ~{workoutResult.estimatedMinutes} min
                   </p>
-                  {workoutResult.description && (
-                    <p className="text-text-muted text-xs italic mt-2 max-w-lg">
-                      "{workoutResult.description}"
-                    </p>
-                  )}
                   {workoutResult.safetyAlert && (
-                    <div className="mt-3 p-3 rounded-lg bg-accent-rose/10 border border-accent-rose/25 text-accent-rose text-xs font-semibold flex items-start gap-2 max-w-lg">
-                      <span className="shrink-0 text-sm">⚠️</span>
-                      <div>
-                        <strong className="block mb-0.5 text-white">Injury Guard Boundary Activated</strong>
-                        {workoutResult.safetyAlert}
-                      </div>
+                    <div className="mt-2 p-2.5 rounded-md bg-danger-subtle border border-danger/25 text-danger text-xs flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} />
+                      <span>{workoutResult.safetyAlert}</span>
                     </div>
                   )}
                 </div>
-                <div className="flex flex-wrap gap-2 shrink-0">
-                  <button
-                    onClick={() => onStartWorkout(workoutResult)}
-                    className="px-4 py-2 rounded-lg bg-gradient-to-r from-accent-indigo to-accent-purple text-white text-sm font-bold shadow-md shadow-accent-purple/10 hover:opacity-90 flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Play className="w-4 h-4 fill-white" />
-                    Start
-                  </button>
-                  <button
-                    onClick={handleSave}
-                    className="px-3 py-2 rounded-lg bg-white/5 border border-white/15 hover:bg-white/10 text-[#ededed] text-sm font-semibold flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Save className="w-4 h-4" />
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <Button variant="secondary" size="sm" onClick={handleGenerate} title="Regenerate">
+                    <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    Regenerate
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={handleSave}>
+                    <Save className="w-3.5 h-3.5" strokeWidth={1.75} />
                     Save
-                  </button>
-                  <button
-                    onClick={handleGenerate}
-                    className="p-2 rounded-lg bg-white/5 border border-white/15 hover:bg-white/10 text-[#ededed] hover:text-[#ededed] cursor-pointer"
-                    title="Regenerate"
-                  >
-                    <RotateCcw className="w-4 h-4" />
-                  </button>
+                  </Button>
+                  <Button variant="primary" size="sm" onClick={() => onStartWorkout(workoutResult)}>
+                    <Play className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    Accept &amp; start
+                  </Button>
                 </div>
               </div>
 
-              {/* Exercises List */}
-              <div className="space-y-4 max-w-full">
-                {workoutResult.exercises.map((ex, i) => (
-                  <div
-                    key={ex.id || i}
-                    draggable
-                    onDragStart={(e) => {
-                      if (e.target.closest('input') || e.target.closest('button') || e.target.closest('select')) {
-                        e.preventDefault();
-                        return;
-                      }
-                      handleDragStart(e, i);
-                    }}
-                    onDragOver={(e) => handleDragOver(e, i)}
-                    onDrop={(e) => handleDrop(e, i)}
-                    className={`group relative bg-[#12121a] hover:bg-[#161624] border border-white/10 hover:border-accent-purple/40 rounded-2xl p-4 sm:p-5 transition-all duration-200 shadow-md hover:shadow-xl space-y-4 max-w-full overflow-hidden ${
-                      draggedIndex === i ? 'opacity-40 border-dashed border-accent-purple bg-accent-purple/5' : ''
-                    }`}
-                  >
-                    {/* Top Row: Exercise Number + Name + Badges + Actions */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        {/* Drag & Number */}
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <GripVertical className="w-4 h-4 text-text-muted hover:text-white transition-colors cursor-grab active:cursor-grabbing" />
-                          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-accent-indigo to-accent-purple flex items-center justify-center text-white font-black text-xs shadow-md shadow-accent-purple/20">
-                            {i + 1}
+              <div className="w-full overflow-x-auto">
+                <table className="w-full border-collapse text-sm">
+                  <thead className="bg-surface-subtle border-b border-border text-xs font-medium text-text-muted">
+                    <tr>
+                      <th className="py-2 px-3 text-left w-8">#</th>
+                      <th className="py-2 px-3 text-left">Exercise</th>
+                      <th className="py-2 px-2 text-center w-20">Sets</th>
+                      <th className="py-2 px-2 text-center w-20">Reps</th>
+                      <th className="py-2 px-2 text-center w-20">Rest</th>
+                      <th className="py-2 px-3 text-right w-24">Edit</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {workoutResult.exercises.map((ex, i) => (
+                      <tr
+                        key={ex.id || i}
+                        draggable
+                        onDragStart={(e) => {
+                          if (e.target.closest('input') || e.target.closest('button')) {
+                            e.preventDefault();
+                            return;
+                          }
+                          handleDragStart(e, i);
+                        }}
+                        onDragOver={(e) => handleDragOver(e, i)}
+                        onDrop={(e) => handleDrop(e, i)}
+                        className={`hover:bg-surface-subtle/50 transition-colors duration-100 ${
+                          draggedIndex === i ? 'opacity-40' : ''
+                        }`}
+                      >
+                        <td className="py-2.5 px-3 text-xs text-text-muted tabular-nums">
+                          <div className="flex items-center gap-1">
+                            <GripVertical className="w-3.5 h-3.5 cursor-grab" strokeWidth={1.75} />
+                            <span>{i + 1}</span>
                           </div>
-                        </div>
-
-                        {/* Exercise Title & Type Badges */}
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <h4 className="font-heading font-extrabold text-base sm:text-lg text-white truncate max-w-full">
-                              {ex.name}
-                            </h4>
-                            {ex.type === 'compound' && (
-                              <span className="px-2 py-0.5 rounded-full bg-accent-amber/15 text-accent-amber text-[9px] font-black border border-accent-amber/30 uppercase tracking-wider">
-                                Compound
-                              </span>
-                            )}
-                            <span className="px-2 py-0.5 rounded-full bg-white/5 text-text-secondary text-[9px] font-extrabold border border-white/10 uppercase tracking-wider">
-                              {ex.difficulty === 1 ? 'Beginner' : ex.difficulty === 2 ? 'Intermediate' : 'Advanced'}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Action Buttons */}
-                      <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">
-                        <button
-                          onClick={() => setSwapIndex(i)}
-                          className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-accent-indigo/20 text-text-secondary hover:text-white border border-white/10 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
-                          title="Swap with alternative exercise"
-                        >
-                          <RotateCcw className="w-3.5 h-3.5" />
-                          <span className="hidden sm:inline">Swap</span>
-                        </button>
-                        <button
-                          onClick={() => handleDeleteExercise(i)}
-                          className="p-1.5 rounded-xl bg-white/5 hover:bg-accent-rose/20 text-text-muted hover:text-accent-rose border border-white/10 transition-all cursor-pointer"
-                          title="Remove Exercise"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Muscle Targets & Details */}
-                    <div className="space-y-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {ex.muscles?.map(m => (
-                          <span key={m} className="px-2.5 py-0.5 rounded-lg bg-accent-purple/10 text-[10px] text-accent-purple border border-accent-purple/20 font-bold flex items-center gap-1">
-                            <Target className="w-3 h-3" />
-                            {m}
-                          </span>
-                        ))}
-                        <span className="text-[10px] text-text-muted font-medium flex items-center gap-1">
-                          <Dumbbell className="w-3 h-3" />
-                          {ex.equipment}
-                        </span>
-                      </div>
-                      {ex.description && (
-                        <p className="text-xs text-text-secondary italic leading-relaxed line-clamp-2">
-                          {ex.description}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Bottom Controls Panel: Sets / Reps / Rest Steppers + Volume */}
-                    <div className="pt-3 border-t border-white/5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white/2 p-3 rounded-xl">
-                      {/* Steppers Grid */}
-                      <div className="flex items-center justify-between sm:justify-start gap-3 sm:gap-4 flex-wrap">
-                        {/* Sets */}
-                        <div className="flex items-center gap-2 bg-black/40 border border-white/10 rounded-xl px-3 py-1.5">
-                          <span className="text-[10px] text-text-muted uppercase font-black">Sets</span>
-                          <button
-                            type="button"
-                            onClick={() => handleUpdateExerciseField(i, 'sets', Math.max(1, (ex.sets || 1) - 1))}
-                            className="w-5 h-5 rounded-md bg-white/5 hover:bg-white/15 text-[#ededed] flex items-center justify-center font-bold text-xs cursor-pointer"
-                          >-</button>
-                          <span className="font-heading font-black text-sm text-white w-5 text-center">{ex.sets}</span>
-                          <button
-                            type="button"
-                            onClick={() => handleUpdateExerciseField(i, 'sets', Math.min(10, (ex.sets || 1) + 1))}
-                            className="w-5 h-5 rounded-md bg-white/5 hover:bg-white/15 text-[#ededed] flex items-center justify-center font-bold text-xs cursor-pointer"
-                          >+</button>
-                        </div>
-
-                        {/* Reps */}
-                        <div className="flex items-center gap-2 bg-black/40 border border-white/10 rounded-xl px-3 py-1.5">
-                          <span className="text-[10px] text-text-muted uppercase font-black">Reps</span>
-                          <button
-                            type="button"
-                            onClick={() => handleUpdateExerciseField(i, 'reps', Math.max(1, (ex.reps || 1) - 1))}
-                            className="w-5 h-5 rounded-md bg-white/5 hover:bg-white/15 text-[#ededed] flex items-center justify-center font-bold text-xs cursor-pointer"
-                          >-</button>
-                          <span className="font-heading font-black text-sm text-white w-6 text-center">{ex.reps}</span>
-                          <button
-                            type="button"
-                            onClick={() => handleUpdateExerciseField(i, 'reps', Math.min(50, (ex.reps || 1) + 1))}
-                            className="w-5 h-5 rounded-md bg-white/5 hover:bg-white/15 text-[#ededed] flex items-center justify-center font-bold text-xs cursor-pointer"
-                          >+</button>
-                        </div>
-
-                        {/* Rest */}
-                        <div className="flex items-center gap-2 bg-black/40 border border-white/10 rounded-xl px-3 py-1.5">
-                          <span className="text-[10px] text-text-muted uppercase font-black">Rest</span>
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <ExerciseName exercise={ex} className="text-sm font-medium text-text-primary" />
+                          <p className="text-xs text-text-muted">
+                            {(ex.muscles || []).join(', ')} · {ex.equipment}
+                          </p>
+                        </td>
+                        <td className="py-2 px-2 text-center">
                           <input
                             type="number"
+                            inputMode="numeric"
+                            min="1"
+                            max="10"
+                            value={ex.sets}
+                            onChange={(e) => handleUpdateExerciseField(i, 'sets', Math.max(1, parseInt(e.target.value, 10) || 1))}
+                            className="w-14 h-9 text-center rounded-md bg-background border border-border text-sm text-text-primary tabular-nums focus:outline-none focus:border-accent"
+                          />
+                        </td>
+                        <td className="py-2 px-2 text-center">
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            min="1"
+                            max="50"
+                            value={ex.reps}
+                            onChange={(e) => handleUpdateExerciseField(i, 'reps', Math.max(1, parseInt(e.target.value, 10) || 1))}
+                            className="w-14 h-9 text-center rounded-md bg-background border border-border text-sm text-text-primary tabular-nums focus:outline-none focus:border-accent"
+                          />
+                        </td>
+                        <td className="py-2 px-2 text-center">
+                          <input
+                            type="number"
+                            inputMode="numeric"
                             min="10"
                             step="5"
                             value={ex.rest}
-                            onChange={(e) => handleUpdateExerciseField(i, 'rest', parseInt(e.target.value) || 30)}
-                            className="w-10 text-center bg-transparent border-none text-white font-heading font-black text-sm outline-none"
+                            onChange={(e) => handleUpdateExerciseField(i, 'rest', Math.max(10, parseInt(e.target.value, 10) || 30))}
+                            className="w-16 h-9 text-center rounded-md bg-background border border-border text-sm text-text-primary tabular-nums focus:outline-none focus:border-accent"
                           />
-                          <span className="text-[10px] text-text-muted">s</span>
-                        </div>
-                      </div>
-
-                      {/* Volume Preview */}
-                      <div className="flex items-center justify-center gap-1.5 px-3 py-1.5 bg-accent-emerald/10 border border-accent-emerald/20 rounded-xl shrink-0">
-                        <Bolt className="w-3.5 h-3.5 text-accent-emerald" />
-                        <span className="font-heading font-extrabold text-xs text-accent-emerald">
-                          ~{((ex.sets || 3) * (ex.reps || 10) * (ex.difficulty || 2) * 5).toLocaleString()} vol
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-
-                {/* Add Exercise Button */}
-                <div className="flex justify-center pt-4 border-t border-white/5">
-                  <button
-                    onClick={() => {
-                      setAddModalOpen(true);
-                      setAddSelectedIds([]);
-                    }}
-                    className="px-4 py-2 rounded-lg bg-white/5 border border-white/15 hover:bg-white/10 hover:border-white/20 text-[#ededed] text-sm font-semibold flex items-center gap-1.5 cursor-pointer transition-all"
-                  >
-                    <Plus className="w-4 h-4" />
-                    Add Exercise
-                  </button>
-                </div>
+                        </td>
+                        <td className="py-2.5 px-3 text-right">
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => setSwapIndex(i)}
+                              className="p-1.5 rounded-md text-text-muted hover:text-text-primary hover:bg-surface-subtle cursor-pointer"
+                              title="Swap exercise"
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteExercise(i)}
+                              className="p-1.5 rounded-md text-text-muted hover:text-danger hover:bg-danger-subtle cursor-pointer"
+                              title="Remove exercise"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
 
-
+              <div className="p-3 border-t border-border bg-surface-subtle">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setAddModalOpen(true);
+                    setAddSelectedIds([]);
+                  }}
+                >
+                  <Plus className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  Add exercise
+                </Button>
+              </div>
             </div>
           ) : (
-            /* Empty State */
-            <div className="glass-card rounded-2xl p-12 text-center shadow-xl space-y-4 animate-fade-in border border-white/5">
-              <div className="w-16 h-16 rounded-2xl bg-accent-purple/10 text-accent-purple border border-accent-purple/20 flex items-center justify-center text-3xl mx-auto shadow-inner">
-                ⚡
-              </div>
-              <h3 className="font-heading font-bold text-xl text-white">Ready to Generate</h3>
-              <p className="text-text-secondary text-sm max-w-sm mx-auto">
-                Select your target muscle groups and other options on the left, then click Generate Workout to begin.
-              </p>
-            </div>
+            <EmptyState
+              icon={Dumbbell}
+              title="No plan generated"
+              description="Select target muscles, goal, and session length on the left, then generate a plan."
+            />
           )}
         </div>
       </div>

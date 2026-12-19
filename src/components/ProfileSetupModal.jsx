@@ -421,12 +421,12 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-fade-in">
       {/* Backdrop */}
       <div 
-        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/80 "
         onClick={onClose}
       />
       
       {/* Modal Card */}
-      <div className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-[#0c0c12]/95 p-6 sm:p-8 shadow-2xl backdrop-blur-xl animate-scale-up text-[#ededed] z-10">
+      <div className="relative w-full max-w-xl overflow-hidden rounded-lg border border-border bg-surface p-6 sm:p-8 animate-scale-up text-[#ededed] z-10">
         
         {/* Decorative background glows */}
         <div className="absolute -right-24 -top-24 -z-10 h-64 w-64 rounded-full bg-accent-purple/20 blur-3xl" />
@@ -446,7 +446,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
             ✨ Onboarding Wizard
           </div>
           <h3 className="font-heading font-black text-2xl sm:text-3xl text-white">
-            Set Up Your <span className="text-gradient">Fitness Profile</span>
+            Set Up Your <span className="text-text-primary">Fitness Profile</span>
           </h3>
           <p className="text-xs text-text-secondary mt-1">
             Let's personalize your workout generated volume, recovery, and calorie targets.
@@ -455,17 +455,17 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
 
         {/* Progress bar */}
         <div className="flex items-center justify-between gap-2 mb-8 max-w-sm mx-auto">
-          <div className={`flex-1 h-1.5 rounded-full transition-colors ${step >= 1 ? 'bg-gradient-to-r from-accent-indigo to-accent-purple' : 'bg-white/10'}`} />
-          <div className={`flex-1 h-1.5 rounded-full transition-colors ${step >= 2 ? 'bg-gradient-to-r from-accent-purple to-accent-pink' : 'bg-white/10'}`} />
-          <div className={`flex-1 h-1.5 rounded-full transition-colors ${step >= 3 ? 'bg-gradient-to-r from-accent-pink to-accent-cyan' : 'bg-white/10'}`} />
-          <div className={`flex-1 h-1.5 rounded-full transition-colors ${step >= 4 ? 'bg-gradient-to-r from-accent-cyan to-accent-emerald' : 'bg-white/10'}`} />
+          <div className={`flex-1 h-1.5 rounded-full transition-colors ${step >= 1 ? 'bg-accent' : 'bg-white/10'}`} />
+          <div className={`flex-1 h-1.5 rounded-full transition-colors ${step >= 2 ? 'bg-accent' : 'bg-white/10'}`} />
+          <div className={`flex-1 h-1.5 rounded-full transition-colors ${step >= 3 ? 'bg-accent' : 'bg-white/10'}`} />
+          <div className={`flex-1 h-1.5 rounded-full transition-colors ${step >= 4 ? 'bg-accent' : 'bg-white/10'}`} />
         </div>
 
         {/* Wizard Form */}
         <div className="space-y-6">
           {step === 1 ? (
             <div className="space-y-4 animate-fade-in">
-              <div className="flex items-center gap-2 text-white font-heading font-bold text-sm border-b border-white/5 pb-2">
+              <div className="flex items-center gap-2 text-white font-heading font-bold text-sm border-b border-border pb-2">
                 <User className="w-4 h-4 text-accent-purple" />
                 Step 1: Physiological Stats
               </div>
@@ -482,7 +482,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                     placeholder="e.g. 28"
                     value={age}
                     onChange={(e) => setAge(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-accent-purple transition-colors text-sm"
+                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-border text-white focus:outline-none focus:border-accent-purple transition-colors text-sm"
                     required
                   />
                 </div>
@@ -496,7 +496,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                     id="wizard-gender"
                     value={gender}
                     onChange={(e) => setGender(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#0c0c12] border border-white/10 text-white focus:outline-none focus:border-accent-purple transition-colors cursor-pointer text-sm"
+                    className="w-full px-4 py-2.5 rounded-xl bg-surface border border-border text-white focus:outline-none focus:border-accent-purple transition-colors cursor-pointer text-sm"
                   >
                     <option value="male">Male</option>
                     <option value="female">Female</option>
@@ -516,7 +516,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                     placeholder="e.g. 75"
                     value={weight}
                     onChange={(e) => setWeight(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-accent-purple transition-colors text-sm"
+                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-border text-white focus:outline-none focus:border-accent-purple transition-colors text-sm"
                     required
                   />
                 </div>
@@ -532,7 +532,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                     placeholder="e.g. 178"
                     value={height}
                     onChange={(e) => setHeight(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-accent-purple transition-colors text-sm"
+                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-border text-white focus:outline-none focus:border-accent-purple transition-colors text-sm"
                     required
                   />
                 </div>
@@ -549,7 +549,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                     placeholder="e.g. 70"
                     value={targetWeight}
                     onChange={(e) => setTargetWeight(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-accent-purple transition-colors text-sm"
+                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-border text-white focus:outline-none focus:border-accent-purple transition-colors text-sm"
                     required
                   />
                 </div>
@@ -562,7 +562,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
               
               {/* Training Goal */}
               <div className="space-y-2">
-                <span className="flex items-center gap-2 text-white font-heading font-bold text-sm border-b border-white/5 pb-2">
+                <span className="flex items-center gap-2 text-white font-heading font-bold text-sm border-b border-border pb-2">
                   <Dumbbell className="w-4 h-4 text-accent-cyan" />
                   Step 2: What is your primary fitness goal?
                 </span>
@@ -577,7 +577,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                         className={`p-3 rounded-xl border text-left flex items-center gap-3 transition-all cursor-pointer ${
                           active 
                             ? 'bg-accent-indigo/10 border-accent-indigo shadow-md shadow-accent-indigo/5' 
-                            : 'bg-white/2 border-white/5 hover:border-white/10 hover:bg-white/5'
+                            : 'bg-white/2 border-border hover:border-border hover:bg-white/5'
                         }`}
                       >
                         <span className="text-xl shrink-0">{g.emoji}</span>
@@ -593,7 +593,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
 
               {/* Fitness Level */}
               <div className="space-y-2 pt-2">
-                <span className="flex items-center gap-2 text-white font-heading font-bold text-sm border-b border-white/5 pb-2">
+                <span className="flex items-center gap-2 text-white font-heading font-bold text-sm border-b border-border pb-2">
                   <Award className="w-4 h-4 text-accent-purple" />
                   What is your training experience level?
                 </span>
@@ -608,7 +608,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                         className={`p-3 rounded-xl border text-center flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
                           active 
                             ? 'bg-accent-purple/10 border-accent-purple shadow-md shadow-accent-purple/5' 
-                            : 'bg-white/2 border-white/5 hover:border-white/10 hover:bg-white/5'
+                            : 'bg-white/2 border-border hover:border-border hover:bg-white/5'
                         }`}
                       >
                         <span className="text-lg">{l.emoji}</span>
@@ -627,7 +627,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
             <div className="space-y-5 animate-fade-in max-h-[50vh] overflow-y-auto pr-1 custom-scrollbar">
               {/* Injuries & Limitations */}
               <div className="space-y-2">
-                <span className="flex items-center gap-2 text-white font-heading font-bold text-sm border-b border-white/5 pb-2">
+                <span className="flex items-center gap-2 text-white font-heading font-bold text-sm border-b border-border pb-2">
                   <span className="text-accent-rose text-base">⚠️</span>
                   Injuries & Joint Pain Boundaries
                 </span>
@@ -645,7 +645,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                           active
                             ? 'bg-accent-rose/20 border-accent-rose text-accent-rose'
-                            : 'bg-white/2 border-white/5 text-text-secondary hover:border-white/10'
+                            : 'bg-white/2 border-border text-text-secondary hover:border-border'
                         }`}
                       >
                         {inj}
@@ -658,13 +658,13 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                   placeholder="Other specific injuries (e.g. tennis elbow, torn meniscus)..."
                   value={customInjury}
                   onChange={(e) => setCustomInjury(e.target.value)}
-                  className="w-full mt-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-accent-rose transition-colors text-xs placeholder:text-text-muted"
+                  className="w-full mt-2 px-3 py-2 rounded-xl bg-white/5 border border-border text-white focus:outline-none focus:border-accent-rose transition-colors text-xs placeholder:text-text-muted"
                 />
               </div>
 
               {/* Weekly Frequency */}
               <div className="space-y-2 pt-2">
-                <span className="flex items-center gap-2 text-white font-heading font-bold text-sm border-b border-white/5 pb-2">
+                <span className="flex items-center gap-2 text-white font-heading font-bold text-sm border-b border-border pb-2">
                   <span className="text-accent-purple text-base">📅</span>
                   Weekly Training Frequency
                 </span>
@@ -680,7 +680,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                         className={`flex-1 py-2 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
                           active
                             ? 'bg-accent-purple/20 border-accent-purple text-white'
-                            : 'bg-white/2 border-white/5 text-text-secondary hover:border-white/10'
+                            : 'bg-white/2 border-border text-text-secondary hover:border-border'
                         }`}
                       >
                         {days} Days
@@ -692,14 +692,14 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
 
               {/* Equipment Preference */}
               <div className="space-y-2 pt-2">
-                <span className="flex items-center gap-2 text-white font-heading font-bold text-sm border-b border-white/5 pb-2">
+                <span className="flex items-center gap-2 text-white font-heading font-bold text-sm border-b border-border pb-2">
                   <span className="text-accent-cyan text-base">🏋️‍♂️</span>
                   Primary Equipment Setup
                 </span>
                 <select
                   value={equipment}
                   onChange={(e) => setEquipment(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#0c0c12] border border-white/10 text-white focus:outline-none focus:border-accent-cyan transition-colors cursor-pointer text-xs"
+                  className="w-full px-4 py-2.5 rounded-xl bg-surface border border-border text-white focus:outline-none focus:border-accent-cyan transition-colors cursor-pointer text-xs"
                 >
                   <option value="Full Gym">Full Gym Equipment (Barbells, Dumbbells, Machines, Cables)</option>
                   <option value="Dumbbells Only">Dumbbells Only Setup</option>
@@ -710,7 +710,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
 
               {/* Focus Muscles */}
               <div className="space-y-2 pt-2">
-                <span className="flex items-center gap-2 text-white font-heading font-bold text-sm border-b border-white/5 pb-2">
+                <span className="flex items-center gap-2 text-white font-heading font-bold text-sm border-b border-border pb-2">
                   <span className="text-accent-emerald text-base">🎯</span>
                   Target Focus Muscle Groups
                 </span>
@@ -728,7 +728,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                           active
                             ? 'bg-accent-emerald/20 border-accent-emerald text-accent-emerald'
-                            : 'bg-white/2 border-white/5 text-text-secondary hover:border-white/10'
+                            : 'bg-white/2 border-border text-text-secondary hover:border-border'
                         }`}
                       >
                         {muscle}
@@ -743,8 +743,8 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
           {step === 4 && (
             <div className="space-y-5 animate-fade-in max-h-[50vh] overflow-y-auto pr-1 custom-scrollbar">
               {analyzingProfile && wizardProgress ? (
-                <div className="glass-card rounded-2xl p-6 space-y-6 shadow-xl border border-accent-purple/20 bg-[#0c0c12] animate-fade-in text-white text-left">
-                  <div className="text-center pb-4 border-b border-white/5">
+                <div className="glass-card rounded-lg p-6 space-y-6 border border-accent-purple/20 bg-surface animate-fade-in text-white text-left">
+                  <div className="text-center pb-4 border-b border-border">
                     <div className="inline-flex p-3 rounded-full bg-accent-purple/10 border border-accent-purple/20 mb-3 text-accent-purple animate-pulse">
                       <Scale className="w-8 h-8" />
                     </div>
@@ -762,7 +762,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                         <div className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[9px] border ${
                           wizardProgress.dietitian === 'done' ? 'bg-accent-emerald border-accent-emerald text-black' :
                           wizardProgress.dietitian === 'running' ? 'bg-accent-purple border-accent-purple text-white animate-pulse' :
-                          'bg-white/5 border-white/10 text-text-muted'
+                          'bg-white/5 border-border text-text-muted'
                         }`}>
                           {wizardProgress.dietitian === 'done' ? <Check className="w-3 h-3 text-black stroke-[3px]" /> : '1'}
                         </div>
@@ -776,7 +776,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                         <div className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[9px] border ${
                           wizardProgress.strategist === 'done' ? 'bg-accent-emerald border-accent-emerald text-black' :
                           wizardProgress.strategist === 'running' ? 'bg-accent-purple border-accent-purple text-white animate-pulse' :
-                          'bg-white/5 border-white/10 text-text-muted'
+                          'bg-white/5 border-border text-text-muted'
                         }`}>
                           {wizardProgress.strategist === 'done' ? <Check className="w-3 h-3 text-black stroke-[3px]" /> : '2'}
                         </div>
@@ -790,7 +790,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                         <div className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[9px] border ${
                           wizardProgress.reviewer === 'done' ? 'bg-accent-emerald border-accent-emerald text-black' :
                           wizardProgress.reviewer === 'running' ? 'bg-accent-purple border-accent-purple text-white animate-pulse' :
-                          'bg-white/5 border-white/10 text-text-muted'
+                          'bg-white/5 border-border text-text-muted'
                         }`}>
                           {wizardProgress.reviewer === 'done' ? <Check className="w-3 h-3 text-black stroke-[3px]" /> : '3'}
                         </div>
@@ -801,7 +801,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                     </div>
 
                     {/* Phase 2: Routine Generation */}
-                    <div className="space-y-3 pt-2 border-t border-white/5">
+                    <div className="space-y-3 pt-2 border-t border-border">
                       <h5 className="font-heading font-black text-accent-purple uppercase tracking-wider text-[10px]">Phase 2: Compiling Weekly Training Routine</h5>
                       
                       {/* Routine Planner */}
@@ -809,7 +809,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                         <div className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[9px] border ${
                           wizardProgress.planner === 'done' ? 'bg-accent-emerald border-accent-emerald text-black' :
                           wizardProgress.planner === 'running' ? 'bg-accent-purple border-accent-purple text-white animate-pulse' :
-                          'bg-white/5 border-white/10 text-text-muted'
+                          'bg-white/5 border-border text-text-muted'
                         }`}>
                           {wizardProgress.planner === 'done' ? <Check className="w-3 h-3 text-black stroke-[3px]" /> : '4'}
                         </div>
@@ -823,7 +823,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                         <div className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[9px] border ${
                           wizardProgress.selector === 'done' ? 'bg-accent-emerald border-accent-emerald text-black' :
                           wizardProgress.selector === 'running' ? 'bg-accent-purple border-accent-purple text-white animate-pulse' :
-                          'bg-white/5 border-white/10 text-text-muted'
+                          'bg-white/5 border-border text-text-muted'
                         }`}>
                           {wizardProgress.selector === 'done' ? <Check className="w-3 h-3 text-black stroke-[3px]" /> : '5'}
                         </div>
@@ -837,7 +837,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                         <div className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[9px] border ${
                           wizardProgress.optimizer === 'done' ? 'bg-accent-emerald border-accent-emerald text-black' :
                           wizardProgress.optimizer === 'running' ? 'bg-accent-purple border-accent-purple text-white animate-pulse' :
-                          'bg-white/5 border-white/10 text-text-muted'
+                          'bg-white/5 border-border text-text-muted'
                         }`}>
                           {wizardProgress.optimizer === 'done' ? <Check className="w-3 h-3 text-black stroke-[3px]" /> : '6'}
                         </div>
@@ -851,7 +851,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                         <div className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[9px] border ${
                           wizardProgress.routineReviewer === 'done' ? 'bg-accent-emerald border-accent-emerald text-black' :
                           wizardProgress.routineReviewer === 'running' ? 'bg-accent-purple border-accent-purple text-white animate-pulse' :
-                          'bg-white/5 border-white/10 text-text-muted'
+                          'bg-white/5 border-border text-text-muted'
                         }`}>
                           {wizardProgress.routineReviewer === 'done' ? <Check className="w-3 h-3 text-black stroke-[3px]" /> : '7'}
                         </div>
@@ -862,7 +862,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-center text-[10px] text-text-secondary font-medium">
+                  <div className="p-3 rounded-xl bg-white/5 border border-border text-center text-[10px] text-text-secondary font-medium">
                     <span className="text-accent-purple font-bold">Status:</span> {wizardProgress.currentMessage}
                   </div>
                 </div>
@@ -885,7 +885,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                   </div>
 
                   {/* Weekly Layout Calendar */}
-                  <div className="p-4 rounded-xl bg-white/3 border border-white/5 space-y-2">
+                  <div className="p-4 rounded-xl bg-white/3 border border-border space-y-2">
                     <h4 className="text-xs font-bold text-text-secondary flex items-center gap-1.5">
                       <span>📅</span> Suggested Weekly Schedule
                     </h4>
@@ -901,11 +901,11 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
 
                   {/* Calorie Targets */}
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="p-3.5 rounded-xl bg-white/3 border border-white/5 text-center">
+                    <div className="p-3.5 rounded-xl bg-white/3 border border-border text-center">
                       <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">Daily Calories</span>
                       <span className="text-2xl font-black text-accent-purple block mt-1">{aiBlueprint.targetCalories} kcal</span>
                     </div>
-                    <div className="p-3.5 rounded-xl bg-white/3 border border-white/5 text-center">
+                    <div className="p-3.5 rounded-xl bg-white/3 border border-border text-center">
                       <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">Daily Protein</span>
                       <span className="text-2xl font-black text-accent-cyan block mt-1">{aiBlueprint.proteinGrams}g</span>
                     </div>
@@ -913,18 +913,18 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
 
                   {/* Carbs & Fats */}
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="p-3.5 rounded-xl bg-white/3 border border-white/5 text-center">
+                    <div className="p-3.5 rounded-xl bg-white/3 border border-border text-center">
                       <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">Daily Carbs</span>
                       <span className="text-xl font-bold text-white block mt-0.5">{aiBlueprint.carbGrams}g</span>
                     </div>
-                    <div className="p-3.5 rounded-xl bg-white/3 border border-white/5 text-center">
+                    <div className="p-3.5 rounded-xl bg-white/3 border border-border text-center">
                       <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">Daily Fats</span>
                       <span className="text-xl font-bold text-white block mt-0.5">{aiBlueprint.fatGrams}g</span>
                     </div>
                   </div>
 
                   {/* Coach Advice */}
-                  <div className="p-4 rounded-xl bg-[#0c0c12] border border-white/5 space-y-1.5">
+                  <div className="p-4 rounded-xl bg-surface border border-border space-y-1.5">
                     <h4 className="text-xs font-bold text-text-secondary flex items-center gap-1.5">
                       <span>🩺</span> Coach Safety & Setup Advice
                     </h4>
@@ -950,12 +950,12 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
           )}
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-between border-t border-white/5 pt-5 gap-3 shrink-0">
+          <div className="flex items-center justify-between border-t border-border pt-5 gap-3 shrink-0">
             {step === 1 ? (
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl border border-white/10 text-xs font-semibold text-text-secondary hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+                className="px-4 py-2.5 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
               >
                 Skip for Now
               </button>
@@ -964,7 +964,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                 type="button"
                 onClick={handleBack}
                 disabled={analyzingProfile || saving}
-                className="px-4 py-2.5 rounded-xl border border-white/10 text-xs font-semibold text-text-secondary hover:text-white hover:bg-white/5 transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                className="px-4 py-2.5 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-white hover:bg-white/5 transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
               >
                 <ChevronLeft className="w-4 h-4" />
                 Back
@@ -975,7 +975,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
               <button
                 type="button"
                 onClick={handleNext}
-                className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-accent-indigo to-accent-purple hover:opacity-90 font-bold text-xs text-white shadow-md shadow-accent-purple/10 flex items-center gap-1 transition-all cursor-pointer"
+                className="px-6 py-2.5 rounded-xl bg-accent hover:opacity-90 font-bold text-xs text-white shadow-md shadow-accent-purple/10 flex items-center gap-1 transition-all cursor-pointer"
               >
                 Continue
                 <ChevronRight className="w-4 h-4" />
@@ -985,7 +985,7 @@ export default function ProfileSetupModal({ isOpen, onClose, onSaveSuccess, show
                 type="button"
                 onClick={handleSubmit}
                 disabled={saving || analyzingProfile}
-                className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-accent-purple to-accent-cyan hover:opacity-90 font-bold text-xs text-white shadow-md shadow-accent-cyan/10 flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+                className="px-6 py-2.5 rounded-xl bg-accent hover:opacity-90 font-bold text-xs text-white shadow-md shadow-accent-cyan/10 flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
               >
                 <Save className="w-4 h-4" />
                 {saving ? 'Saving...' : 'Finish Setup'}

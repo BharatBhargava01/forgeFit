@@ -535,6 +535,35 @@ export function getAllExercises() {
 }
 
 /**
+ * Find an exercise by name or ID.
+ */
+export function getExerciseByName(nameOrId) {
+  if (!nameOrId) return null;
+  if (typeof nameOrId === 'object') return nameOrId;
+  const all = getAllExercises();
+  const target = String(nameOrId).trim().toLowerCase();
+  
+  // Exact ID or Name match
+  let found = all.find(e => e.id.toLowerCase() === target || e.name.toLowerCase() === target);
+  if (found) return found;
+  
+  // Partial Name match
+  found = all.find(e => e.name.toLowerCase().includes(target) || target.includes(e.name.toLowerCase()));
+  if (found) return found;
+  
+  // Fallback fallback object for arbitrary names
+  return {
+    id: `custom-${Date.now()}`,
+    name: nameOrId,
+    muscles: ['Full Body'],
+    equipment: 'Bodyweight',
+    difficulty: 2,
+    type: 'compound',
+    description: `Perform ${nameOrId} maintaining strict form, controlled tempo, and full range of motion.`
+  };
+}
+
+/**
  * Get combined exercise count.
  */
 export function getExerciseCount() {

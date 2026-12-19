@@ -1,4 +1,4 @@
-const CACHE_NAME = 'forgefit-v20';
+const CACHE_NAME = 'forgefit-v21';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',

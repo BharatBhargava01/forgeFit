@@ -376,12 +376,12 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-fade-in">
       {/* Backdrop */}
       <div 
-        className="absolute inset-0 bg-black/75 backdrop-blur-md cursor-pointer"
+        className="absolute inset-0 bg-black/75  cursor-pointer"
         onClick={onClose}
       />
       
       {/* Modal Card */}
-      <div className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-3xl border border-white/10 bg-[#0a0a0f]/95 p-6 sm:p-8 shadow-2xl backdrop-blur-xl animate-scale-up text-white z-10 scrollbar-none">
+      <div className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-lg border border-border bg-background p-6 sm:p-8 animate-scale-up text-white z-10 scrollbar-none">
         
         {/* Close Button */}
         <button 
@@ -419,7 +419,7 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
                 value={workoutName}
                 onChange={(e) => setWorkoutName(e.target.value)}
                 placeholder="e.g. Push Day"
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-text-muted focus:border-accent-purple/50 focus:outline-none transition-all"
+                className="w-full bg-white/5 border border-border rounded-xl px-4 py-3 text-sm text-white placeholder-text-muted focus:border-accent-purple/50 focus:outline-none transition-all"
               />
             </div>
             <div>
@@ -431,7 +431,7 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-text-muted focus:border-accent-purple/50 focus:outline-none transition-all"
+                className="w-full bg-white/5 border border-border rounded-xl px-4 py-3 text-sm text-white placeholder-text-muted focus:border-accent-purple/50 focus:outline-none transition-all"
               />
             </div>
             <div>
@@ -443,7 +443,7 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
                 required
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-text-muted focus:border-accent-purple/50 focus:outline-none transition-all"
+                className="w-full bg-white/5 border border-border rounded-xl px-4 py-3 text-sm text-white placeholder-text-muted focus:border-accent-purple/50 focus:outline-none transition-all"
               />
             </div>
             <div>
@@ -457,12 +457,12 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
                 value={durationMinutes}
                 onChange={(e) => setDurationMinutes(e.target.value)}
                 placeholder="e.g. 60"
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-text-muted focus:border-accent-purple/50 focus:outline-none transition-all"
+                className="w-full bg-white/5 border border-border rounded-xl px-4 py-3 text-sm text-white placeholder-text-muted focus:border-accent-purple/50 focus:outline-none transition-all"
               />
             </div>
           </div>
 
-          <div className="border-t border-white/5 my-4" />
+          <div className="border-t border-border my-4" />
 
           {/* Exercises Section */}
           <div className="space-y-6">
@@ -476,10 +476,10 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
               <div 
                 key={ex.id} 
                 onDragOver={(e) => handleDragOver(e, exIdx)}
-                className={`glass-card rounded-2xl p-5 border relative space-y-4 transition-all duration-200 ${
+                className={`glass-card rounded-lg p-5 border relative space-y-4 transition-all duration-200 ${
                   draggedIndex === exIdx 
                     ? 'opacity-40 border-dashed border-accent-purple bg-accent-purple/5 scale-[0.98]' 
-                    : 'border-white/5'
+                    : 'border-border'
                 }`}
               >
                 {/* Exercise Header */}
@@ -512,12 +512,12 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
                       }}
                       onChange={(e) => handleExerciseChange(ex.id, 'name', e.target.value)}
                       placeholder="e.g. Bench Press"
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-text-muted focus:border-accent-purple/50 focus:outline-none transition-all"
+                      className="w-full bg-white/5 border border-border rounded-xl px-4 py-2.5 text-sm text-white placeholder-text-muted focus:border-accent-purple/50 focus:outline-none transition-all"
                     />
 
                     {/* Suggestions Dropdown */}
                     {focusedExId === ex.id && (
-                      <div className="absolute left-0 right-0 top-full mt-1.5 z-50 max-h-48 overflow-y-auto rounded-xl border border-white/10 bg-[#12121a] shadow-2xl divide-y divide-white/5 animate-fade-in scrollbar-none">
+                      <div className="absolute left-0 right-0 top-full mt-1.5 z-50 max-h-48 overflow-y-auto rounded-xl border border-border bg-surface divide-y divide-white/5 animate-fade-in scrollbar-none">
                         {getFilteredSuggestions(ex.name).length > 0 ? (
                           getFilteredSuggestions(ex.name).map(suggestion => (
                             <button
@@ -527,7 +527,7 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
                               className="w-full text-left px-4 py-3 hover:bg-white/5 text-xs text-[#d2cdcd] font-medium transition-all cursor-pointer flex justify-between items-center gap-4 border-none bg-transparent"
                             >
                               <span className="font-bold text-[#d2cdcd]">{suggestion.name}</span>
-                              <span className="text-[9px] text-text-secondary bg-white/5 px-2 py-0.5 rounded border border-white/5 uppercase font-bold shrink-0">
+                              <span className="text-[9px] text-text-secondary bg-white/5 px-2 py-0.5 rounded border border-border uppercase font-bold shrink-0">
                                 {suggestion.muscles?.join(', ')}
                               </span>
                             </button>
@@ -547,7 +547,7 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
                       <button
                         type="button"
                         onClick={() => handleRemoveExercise(ex.id)}
-                        className="p-2.5 rounded-xl bg-white/5 text-text-muted hover:bg-accent-rose/10 hover:text-accent-rose border border-white/5 transition-colors cursor-pointer"
+                        className="p-2.5 rounded-xl bg-white/5 text-text-muted hover:bg-accent-rose/10 hover:text-accent-rose border border-border transition-colors cursor-pointer"
                         title="Remove Exercise"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -572,7 +572,7 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
                           className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                             isSelected
                               ? 'bg-accent-purple/20 border-accent-purple text-white shadow-md'
-                              : 'bg-white/5 border-white/5 text-text-secondary hover:border-white/10 hover:text-white'
+                              : 'bg-white/5 border-border text-text-secondary hover:border-border hover:text-white'
                           }`}
                         >
                           {muscle}
@@ -595,14 +595,14 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
                     {ex.sets.map((set, setIdx) => (
                       <div 
                         key={set.id}
-                        className="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/5"
+                        className="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-border"
                       >
                         <span className="text-xs font-bold text-text-muted w-10 text-left">
                           Set {setIdx + 1}
                         </span>
                         
                         <div className="flex-1 flex gap-2">
-                          <div className="flex-1 flex items-center bg-black/20 border border-white/5 rounded-lg px-3">
+                          <div className="flex-1 flex items-center bg-black/20 border border-border rounded-lg px-3">
                             <input
                               type="number"
                               required
@@ -616,7 +616,7 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
                             <span className="text-[10px] text-text-muted font-bold ml-1">kg</span>
                           </div>
 
-                          <div className="flex-1 flex items-center bg-black/20 border border-white/5 rounded-lg px-3">
+                          <div className="flex-1 flex items-center bg-black/20 border border-border rounded-lg px-3">
                             <input
                               type="number"
                               required
@@ -647,7 +647,7 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
                   <button
                     type="button"
                     onClick={() => handleAddSet(ex.id)}
-                    className="py-1.5 px-3 rounded-lg bg-white/5 hover:bg-white/10 text[#ede8e8] border border-white/5 text-[10px] font-bold transition-all inline-flex items-center gap-1 cursor-pointer"
+                    className="py-1.5 px-3 rounded-lg bg-white/5 hover:bg-white/10 text[#ede8e8] border border-border text-[10px] font-bold transition-all inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3 h-3" /> Add Set
                   </button>
@@ -658,25 +658,25 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
             <button
               type="button"
               onClick={() => setIsAddExModalOpen(true)}
-              className="w-full py-3.5 rounded-2xl border border-dashed border-white/10 hover:border-white/20 text-xs font-bold text-text-secondary hover:text-white transition-all flex items-center justify-center gap-1.5 cursor-pointer bg-white/2"
+              className="w-full py-3.5 rounded-lg border border-dashed border-border hover:border-border text-xs font-bold text-text-secondary hover:text-white transition-all flex items-center justify-center gap-1.5 cursor-pointer bg-white/2"
             >
               <Plus className="w-4 h-4" /> Add Exercise
             </button>
           </div>
 
-          <div className="border-t border-white/5 pt-6 flex justify-end gap-3">
+          <div className="border-t border-border pt-6 flex justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-[#ede8e8] font-semibold text-xs hover:bg-white/10 transition-all cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-white/5 border border-border text-[#ede8e8] font-semibold text-xs hover:bg-white/10 transition-all cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-accent-indigo via-accent-purple to-accent-cyan hover:opacity-90 font-bold text-white shadow-lg text-xs transition-all cursor-pointer flex items-center justify-center disabled:opacity-50 min-w-[100px]"
+              className="px-6 py-2.5 rounded-xl bg-accent hover:opacity-90 font-bold text-white text-xs transition-all cursor-pointer flex items-center justify-center disabled:opacity-50 min-w-[100px]"
             >
               {loading ? 'Saving...' : (logToEdit ? 'Update Session' : 'Save Session')}
             </button>
@@ -689,7 +689,7 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 animate-fade-in text-white text-left">
           {/* Backdrop */}
           <div 
-            className="absolute inset-0 bg-black/75 backdrop-blur-md cursor-pointer"
+            className="absolute inset-0 bg-black/75  cursor-pointer"
             onClick={() => {
               setIsAddExModalOpen(false);
               setIsCreatingCustom(false);
@@ -697,10 +697,10 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
           />
           
           {/* Card */}
-          <div className="relative w-full max-w-lg max-h-[80vh] overflow-y-auto rounded-3xl border border-white/10 bg-[#0a0a0f]/95 p-6 shadow-2xl backdrop-blur-xl animate-scale-up z-10 scrollbar-none space-y-6">
+          <div className="relative w-full max-w-lg max-h-[80vh] overflow-y-auto rounded-lg border border-border bg-background p-6 animate-scale-up z-10 scrollbar-none space-y-6">
             
             {/* Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-white/5">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
               <div>
                 <h3 className="font-heading font-black text-lg text-white">Add Exercise</h3>
                 <p className="text-text-secondary text-xs mt-0.5">Add an exercise to the workout session.</p>
@@ -718,13 +718,13 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
             </div>
 
             {/* Toggle tabs for Search vs Create Custom */}
-            <div className="flex bg-white/5 border border-white/5 rounded-xl p-1">
+            <div className="flex bg-white/5 border border-border rounded-xl p-1">
               <button
                 type="button"
                 onClick={() => setIsCreatingCustom(false)}
                 className={`flex-1 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
                   !isCreatingCustom
-                    ? 'bg-gradient-to-r from-accent-indigo to-accent-purple text-white shadow'
+                    ? 'bg-accent text-white shadow'
                     : 'text-text-secondary hover:text-white'
                 }`}
               >
@@ -735,7 +735,7 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
                 onClick={() => setIsCreatingCustom(true)}
                 className={`flex-1 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
                   isCreatingCustom
-                    ? 'bg-gradient-to-r from-accent-indigo to-accent-purple text-white shadow'
+                    ? 'bg-accent text-white shadow'
                     : 'text-text-secondary hover:text-white'
                 }`}
               >
@@ -746,7 +746,7 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
             {!isCreatingCustom ? (
               /* Search Existing tab */
               <div className="space-y-4">
-                <div className="flex items-center gap-2.5 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5">
+                <div className="flex items-center gap-2.5 bg-white/5 border border-border rounded-xl px-3.5 py-2.5">
                   <Search className="w-4 h-4 text-text-muted shrink-0" />
                   <input
                     type="text"
@@ -757,7 +757,7 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
                   />
                 </div>
 
-                <div className="max-h-60 overflow-y-auto divide-y divide-white/5 border border-white/5 rounded-2xl bg-black/20 scrollbar-none">
+                <div className="max-h-60 overflow-y-auto divide-y divide-white/5 border border-border rounded-lg bg-black/20 scrollbar-none">
                   {exerciseSuggestions
                     .filter(ex => ex.name.toLowerCase().includes(exSearchQuery.toLowerCase()))
                     .slice(0, 30)
@@ -766,13 +766,13 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
                         key={ex.id || ex.name}
                         type="button"
                         onClick={() => handleAddExistingExercise(ex)}
-                        className="w-full px-4 py-3 hover:bg-[#12121a] hover:bg-opacity-50 text-left transition-colors cursor-pointer flex items-center justify-between gap-4 border-none bg-transparent"
+                        className="w-full px-4 py-3 hover:bg-surface hover:bg-opacity-50 text-left transition-colors cursor-pointer flex items-center justify-between gap-4 border-none bg-transparent"
                       >
                         <div>
                           <span className="font-bold text-sm text-white block">{ex.name}</span>
                           <span className="text-[10px] text-text-muted capitalize">{ex.equipment}</span>
                         </div>
-                        <span className="text-[9px] text-text-secondary bg-white/5 px-2 py-0.5 rounded border border-white/5 uppercase font-bold shrink-0">
+                        <span className="text-[9px] text-text-secondary bg-white/5 px-2 py-0.5 rounded border border-border uppercase font-bold shrink-0">
                           {ex.muscles?.slice(0, 2).join(', ')}
                         </span>
                       </button>
@@ -797,7 +797,7 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
                     value={customName}
                     onChange={(e) => setCustomName(e.target.value)}
                     placeholder="e.g. Incline Cable Press"
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-text-muted focus:border-accent-purple/50 focus:outline-none transition-all"
+                    className="w-full bg-white/5 border border-border rounded-xl px-4 py-3 text-sm text-white placeholder-text-muted focus:border-accent-purple/50 focus:outline-none transition-all"
                   />
                 </div>
 
@@ -808,7 +808,7 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
                   <select
                     value={customEquipment}
                     onChange={(e) => setCustomEquipment(e.target.value)}
-                    className="w-full bg-[#12121a] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:border-accent-purple/50 focus:outline-none transition-all"
+                    className="w-full bg-surface border border-border rounded-xl px-4 py-3 text-sm text-white focus:border-accent-purple/50 focus:outline-none transition-all"
                   >
                     {['Barbell', 'Dumbbell', 'Cable', 'Machine', 'Bodyweight', 'Kettlebell', 'Band'].map(eq => (
                       <option key={eq} value={eq}>{eq}</option>
@@ -820,7 +820,7 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
                   <label className="text-[10px] text-text-muted font-bold uppercase tracking-wider block text-left mb-1.5">
                     Target Muscles Hit
                   </label>
-                  <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto p-2 bg-black/25 rounded-2xl border border-white/5">
+                  <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto p-2 bg-black/25 rounded-lg border border-border">
                     {['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Quads', 'Hamstrings', 'Glutes', 'Calves', 'Core'].map(muscle => {
                       const isSelected = customMuscles.includes(muscle);
                       return (
@@ -835,7 +835,7 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
                           className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                             isSelected
                               ? 'bg-accent-purple/20 border-accent-purple text-white shadow'
-                              : 'bg-white/5 border-white/5 text-text-secondary hover:border-white/10 hover:text-white'
+                              : 'bg-white/5 border-border text-text-secondary hover:border-border hover:text-white'
                           }`}
                         >
                           {muscle}
@@ -845,18 +845,18 @@ export default function AddWorkoutModal({ isOpen, onClose, onSaveSuccess, showTo
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-3 pt-4 border-t border-white/5">
+                <div className="flex justify-end gap-3 pt-4 border-t border-border">
                   <button
                     type="button"
                     onClick={() => setIsCreatingCustom(false)}
-                    className="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white font-semibold text-xs hover:bg-white/10 transition-all cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-white/5 border border-border text-white font-semibold text-xs hover:bg-white/10 transition-all cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={handleCreateAndAddExercise}
-                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-accent-indigo via-accent-purple to-accent-cyan hover:opacity-90 font-bold text-white shadow-lg text-xs transition-all cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl bg-accent hover:opacity-90 font-bold text-white text-xs transition-all cursor-pointer"
                   >
                     Create & Add
                   </button>

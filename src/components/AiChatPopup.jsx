@@ -1,5 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Send, Sparkles, User, Loader2, HelpCircle, X, Trash2, MessageSquare } from 'lucide-react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { Send, User, Loader2, X, Trash2, MessageSquare } from 'lucide-react';
+import { getAllExercises } from '@/lib/data';
+import ExerciseName from '@/components/ExerciseName';
 
 export default function AiChatPopup({ user, showToast }) {
   if (!user) return null;
@@ -9,7 +11,7 @@ export default function AiChatPopup({ user, showToast }) {
     {
       id: 'welcome',
       role: 'assistant',
-      content: "Hey there! I'm your ForgeFit AI Coach. I'm ready to answer any questions about workouts, technique, nutrition, or custom goal planning. What's on your mind today? 💪"
+      content: "Ask about workouts, exercise form, nutrition, or routine adjustments."
     }
   ]);
   const [inputValue, setInputValue] = useState('');
@@ -169,7 +171,7 @@ export default function AiChatPopup({ user, showToast }) {
         {
           id: 'welcome',
           role: 'assistant',
-          content: "Hey there! I'm your ForgeFit AI Coach. I'm ready to answer any questions about workouts, technique, nutrition, or custom goal planning. What's on your mind today? 💪"
+          content: "Ask about workouts, exercise form, nutrition, or routine adjustments."
         }
       ];
       setMessages(welcomeMsg);
@@ -186,168 +188,150 @@ export default function AiChatPopup({ user, showToast }) {
     "How to recover from hamstring soreness?"
   ];
 
+  const allExercises = useMemo(() => getAllExercises(), []);
+
+  const renderFormattedContent = (content, isAssistant) => {
+    if (!isAssistant || !content) return content;
+
+    // Find known exercise names in message content
+    const knownNames = allExercises.map(e => e.name).sort((a, b) => b.length - a.length);
+    const regexPattern = new RegExp(`\\b(${knownNames.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'gi');
+
+    const parts = [];
+    let lastIndex = 0;
+    let match;
+
+    while ((match = regexPattern.exec(content)) !== null) {
+      if (match.index > lastIndex) {
+        parts.push(content.substring(lastIndex, match.index));
+      }
+      const matchedName = match[0];
+      parts.push(
+        <ExerciseName key={`${matchedName}-${match.index}`} name={matchedName} className="font-bold underline decoration-accent-cyan/50 text-accent-cyan" />
+      );
+      lastIndex = regexPattern.lastIndex;
+    }
+
+    if (lastIndex < content.length) {
+      parts.push(content.substring(lastIndex));
+    }
+
+    return parts.length > 0 ? parts : content;
+  };
+
   return (
     <>
-      {/* Floating Action Button (FAB) Toggle */}
       {!isOpen && (
         <button
+          type="button"
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-20 right-4 lg:bottom-6 lg:right-6 z-40 w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-accent-indigo to-accent-purple text-white shadow-xl shadow-accent-purple/25 flex items-center justify-center cursor-pointer transition-all duration-300 hover:scale-110 hover:shadow-2xl hover:shadow-accent-purple/40"
-          title="Open AI Fitness Coach"
+          className="fixed bottom-20 right-4 lg:bottom-6 lg:right-6 z-40 h-11 px-3.5 rounded-md bg-surface border border-border hover:border-border-strong text-text-primary flex items-center gap-2 cursor-pointer transition-colors duration-150"
+          title="Open assistant"
         >
-          <div className="relative">
-            <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-            <span className="absolute -top-1.5 -right-1.5 flex h-3 w-3">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-cyan opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-accent-cyan"></span>
-            </span>
-          </div>
+          <MessageSquare className="w-4 h-4 text-accent" strokeWidth={1.75} />
+          <span className="text-xs font-medium">Assistant</span>
         </button>
       )}
 
-      {/* Chat Popup Widget */}
       {isOpen && (
-        <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[400px] h-[550px] max-h-[calc(100vh-120px)] bg-bg-card rounded-[2rem] shadow-2xl border border-white/10 overflow-hidden flex flex-col animate-slide-up">
-          
-          {/* Header Panel */}
-          <div className="px-5 py-4 border-b border-white/10 bg-bg-card flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent-indigo to-accent-purple flex items-center justify-center text-white shadow-md">
-                <Sparkles className="w-5 h-5 fill-white/20 text-white" />
-              </div>
-              <div className="text-left">
-                <h3 className="font-heading font-black text-sm text-text-primary tracking-tight leading-none">
-                  AI Fitness Coach
-                </h3>
-                <span className="text-[10px] text-text-secondary font-bold tracking-wide mt-1 block">
-                  Active Assistant • Gemini
-                </span>
-              </div>
+        <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[380px] h-[500px] max-h-[calc(100vh-120px)] bg-surface rounded-lg border border-border overflow-hidden flex flex-col">
+          <div className="px-4 py-3 border-b border-border bg-surface-subtle flex items-center justify-between shrink-0">
+            <div>
+              <h3 className="text-sm font-semibold text-text-primary leading-none">
+                Training assistant
+              </h3>
+              <span className="text-[11px] text-text-muted mt-1 block">
+                Gemini
+              </span>
             </div>
-            
-            <div className="flex items-center gap-1.5">
-              {/* Clear History Button */}
+
+            <div className="flex items-center gap-1">
               {messages.length > 1 && (
                 <button
+                  type="button"
                   onClick={handleClearChat}
-                  className="p-1.5 rounded-lg text-text-secondary hover:text-accent-rose hover:bg-accent-rose/10 transition-colors cursor-pointer"
-                  title="Clear Chat History"
+                  className="p-1.5 rounded-md text-text-muted hover:text-danger hover:bg-danger-subtle transition-colors cursor-pointer"
+                  title="Clear chat"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-4 h-4" strokeWidth={1.75} />
                 </button>
               )}
-              {/* Close Button */}
               <button
+                type="button"
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-bg-card-light transition-colors cursor-pointer"
+                className="p-1.5 rounded-md text-text-muted hover:text-text-primary hover:bg-surface transition-colors cursor-pointer"
                 title="Close chat"
               >
-                <X className="w-4 h-4 text-text-secondary" />
+                <X className="w-4 h-4" strokeWidth={1.75} />
               </button>
             </div>
           </div>
 
-          {/* Scrollable messages container */}
-          <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-bg-dark/50">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-background">
             {messages.map((msg) => {
               const isUser = msg.role === 'user';
               return (
                 <div
                   key={msg.id}
-                  className={`flex items-start gap-2.5 max-w-[85%] ${
+                  className={`flex items-start gap-2 max-w-[88%] ${
                     isUser ? 'ml-auto flex-row-reverse text-right' : 'mr-auto text-left'
                   }`}
                 >
-                  {/* Avatar */}
                   <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm ${
+                    className={`px-3 py-2 rounded-md text-xs leading-relaxed whitespace-pre-wrap text-left border ${
                       isUser
-                        ? 'bg-accent-indigo bg-gradient-to-br from-accent-indigo to-accent-purple text-white font-extrabold text-xs'
-                        : 'bg-bg-card border border-white/10 text-accent-indigo'
+                        ? 'bg-accent text-accent-foreground border-accent'
+                        : 'bg-surface border-border text-text-primary'
                     }`}
                   >
-                    {isUser ? (
-                      user?.name ? user.name.charAt(0).toUpperCase() : <User className="w-3.5 h-3.5" />
-                    ) : (
-                      <Sparkles className="w-3.5 h-3.5 fill-accent-indigo/10" />
-                    )}
-                  </div>
-
-                  {/* Message bubble */}
-                  <div className="space-y-0.5">
-                    <span className="text-[9px] font-bold text-text-secondary px-1 uppercase tracking-wide block">
-                      {isUser ? (user?.name ? user.name.split(' ')[0] : 'You') : 'AI Coach'}
-                    </span>
-                    <div
-                      className={`px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap font-medium text-left ${
-                        isUser
-                          ? 'bg-accent-indigo bg-gradient-to-br from-accent-indigo to-accent-purple text-white rounded-tr-none shadow-sm'
-                          : 'bg-bg-card border border-white/10 text-text-primary rounded-tl-none shadow-sm'
-                      }`}
-                    >
-                      {msg.content}
-                    </div>
+                    {renderFormattedContent(msg.content, !isUser)}
                   </div>
                 </div>
               );
             })}
 
-            {/* AI Generation Loading Indicator */}
             {loading && (
-              <div className="flex items-start gap-2.5 max-w-[80%] mr-auto text-left">
-                <div className="w-8 h-8 rounded-full bg-bg-card border border-white/10 text-accent-indigo flex items-center justify-center shrink-0 animate-pulse">
-                  <Sparkles className="w-3.5 h-3.5 fill-accent-indigo/10" />
-                </div>
-                <div className="space-y-0.5">
-                  <span className="text-[9px] font-bold text-text-secondary px-1 uppercase tracking-wide block">
-                    AI Coach
-                  </span>
-                  <div className="px-4 py-2.5 rounded-2xl rounded-tl-none bg-bg-card border border-white/10 text-text-secondary text-xs flex items-center gap-1.5 shadow-sm">
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-accent-indigo" />
-                    <span className="font-semibold text-xs">Coach is typing...</span>
-                  </div>
-                </div>
+              <div className="flex items-center gap-2 text-text-muted text-xs">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-accent" />
+                <span>Thinking...</span>
               </div>
             )}
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Bottom input area */}
-          <div className="border-t border-white/10 bg-bg-card p-3 shrink-0">
-            {/* Quick Suggestion Chips */}
-            <div className="flex gap-1.5 overflow-x-auto pb-2 px-1 scrollbar-hide snap-x">
+          <div className="border-t border-border bg-surface p-3 shrink-0 space-y-2">
+            <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
               {suggestedPrompts.map((prompt, idx) => (
                 <button
                   key={idx}
+                  type="button"
                   onClick={() => handleSendPrompt(prompt)}
                   disabled={loading}
-                  className="snap-center shrink-0 px-3 py-1.5 rounded-full bg-bg-dark/50 hover:bg-accent-indigo/10 hover:text-accent-indigo border border-white/10 hover:border-accent-indigo/30 text-[10px] font-bold text-text-secondary transition-all cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="shrink-0 px-2.5 py-1 rounded-md bg-surface-subtle hover:border-border-strong border border-border text-[11px] font-medium text-text-secondary hover:text-text-primary transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
                 >
                   {prompt}
                 </button>
               ))}
             </div>
 
-            {/* Message input form */}
-            <form onSubmit={handleSubmit} className="flex items-center gap-2 mt-1">
+            <form onSubmit={handleSubmit} className="flex items-center gap-2">
               <input
                 type="text"
-                placeholder="Ask coach: 'Suggest PPL split'..."
+                placeholder="Ask a question..."
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 disabled={loading}
-                className="flex-grow px-4 py-2.5 rounded-xl bg-bg-dark/50 border border-white/10 text-xs font-semibold outline-none text-text-primary focus:border-accent-purple focus:bg-bg-card transition-all disabled:opacity-75"
+                className="flex-grow h-9 px-3 rounded-md bg-background border border-border text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent disabled:opacity-75"
               />
               <button
                 type="submit"
                 disabled={loading || !inputValue.trim()}
-                className="w-9 h-9 rounded-xl bg-accent-indigo bg-gradient-to-br from-accent-indigo to-accent-purple hover:opacity-90 text-white flex items-center justify-center transition-all shadow cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="h-9 px-3 rounded-md bg-accent hover:bg-accent-hover text-accent-foreground flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-50"
               >
-                <Send className="w-3.5 h-3.5 text-white" />
+                <Send className="w-3.5 h-3.5" strokeWidth={1.75} />
               </button>
             </form>
           </div>
-
         </div>
       )}
     </>

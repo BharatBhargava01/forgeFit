@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import MainAppContent from '@/components/MainAppContent';
 import { GamificationProvider } from '@/context/GamificationContext';
+import { ExercisePreviewProvider } from '@/context/ExercisePreviewContext';
 
 export default function MainPage() {
   const [user, setUser] = useState(null);
@@ -89,17 +90,19 @@ export default function MainPage() {
 
   return (
     <GamificationProvider>
-      <MainAppContent
-        user={user}
-        setUser={setUser}
-        currentPage={currentPage}
-        setCurrentPage={setCurrentPage}
-        activeWorkout={activeWorkout}
-        setActiveWorkout={setActiveWorkout}
-        themeSetting={themeSetting}
-        setThemeSetting={setThemeSetting}
-        systemTheme={systemTheme}
-      />
+      <ExercisePreviewProvider>
+        <MainAppContent
+          user={user}
+          setUser={setUser}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          activeWorkout={activeWorkout}
+          setActiveWorkout={setActiveWorkout}
+          themeSetting={themeSetting}
+          setThemeSetting={setThemeSetting}
+          systemTheme={systemTheme}
+        />
+      </ExercisePreviewProvider>
     </GamificationProvider>
   );
 }

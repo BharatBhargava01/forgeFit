@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Timer, Dumbbell, Check, Plus, Trash2, X, AlertTriangle, Play, Pause, Search, GripVertical } from 'lucide-react';
-import { saveWorkoutLog, getCustomExercises, saveCustomExercise } from '@/lib/storage';
+import { Timer, Check, Plus, Trash2, X, Play, Pause, Search, GripVertical } from 'lucide-react';
+import { saveWorkoutLog, getCustomExercises, saveCustomExercise, getWorkoutLogs } from '@/lib/storage';
 import { EXERCISES } from '@/lib/data';
+import ExerciseName from '@/components/ExerciseName';
+import { Button } from '@/components/ui';
 
 export default function TrackerTab({
   workout,
@@ -50,6 +52,30 @@ export default function TrackerTab({
   // Pause & Initialization State
   const [isPaused, setIsPaused] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
+  const [previousMap, setPreviousMap] = useState({});
+
+  // Load previous workout logs to display "last time" values inline
+  useEffect(() => {
+    let cancelled = false;
+    getWorkoutLogs()
+      .then((logs) => {
+        if (cancelled || !Array.isArray(logs)) return;
+        const map = {};
+        for (const log of logs) {
+          for (const ex of log.exercises || []) {
+            const key = (ex.name || '').toLowerCase();
+            if (key && !map[key] && Array.isArray(ex.sets) && ex.sets.length > 0) {
+              map[key] = ex.sets;
+            }
+          }
+        }
+        setPreviousMap(map);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Load all exercise options for addition
   useEffect(() => {
@@ -415,271 +441,229 @@ export default function TrackerTab({
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 animate-slide-up relative">
-      
-      {/* Timer & Dashboard Banner */}
-      <div className="glass-card rounded-2xl p-6 mb-6 shadow-xl flex items-center justify-between border border-white/10 bg-[#12121a]">
-        <div>
-          <span className="text-xs text-text-muted font-bold tracking-wider uppercase">Active Session</span>
-          <h3 className="font-heading font-extrabold text-2xl text-white mt-1">
-            {currentWorkout?.name || 'Workout Session'}
-          </h3>
-          <p className="text-xs text-text-secondary mt-0.5">
-            {loggedExercises.length} Exercises · Prefill Target: {currentWorkout?.estimatedMinutes || '?'} mins
-          </p>
-        </div>
-        <div className="flex items-center gap-3 bg-white/5 border border-white/10 px-4 py-2.5 rounded-xl">
-          <button
-            onClick={() => setIsPaused(!isPaused)}
-            className="p-1 rounded-lg hover:bg-white/10 text-text-secondary hover:text-white transition-colors cursor-pointer mr-1"
-            title={isPaused ? "Resume Workout" : "Pause Workout"}
-          >
-            {isPaused ? (
-              <Play className="w-5 h-5 text-accent-cyan fill-accent-cyan animate-pulse" />
-            ) : (
-              <Pause className="w-5 h-5 text-accent-purple" />
-            )}
-          </button>
-          <div className="h-6 w-px bg-white/10"></div>
-          <Timer className={`w-5 h-5 text-accent-purple ${isPaused ? '' : 'animate-pulse-glow'}`} />
-          <span className={`font-heading font-black text-2xl tracking-widest leading-none transition-colors ${isPaused ? 'text-text-muted' : 'text-white'}`}>
-            {formatTime(elapsedSeconds)}
-          </span>
-        </div>
-      </div>
-
-      {/* Floating Overlay Rest Timer Banner (Rendered via React Portal to document.body) */}
-      {mounted && restOpen && createPortal(
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[9990] w-[calc(100%-2rem)] max-w-xl animate-slide-up pointer-events-auto">
-          <div className="glass-card rounded-2xl p-4 border border-accent-purple/50 bg-[#12121a]/95 backdrop-blur-xl shadow-2xl shadow-accent-purple/30 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-4 w-full sm:w-auto">
-              <div className="w-10 h-10 rounded-xl bg-accent-purple/20 border border-accent-purple/40 flex items-center justify-center text-accent-purple shrink-0 text-xl animate-pulse">
-                ⏳
-              </div>
-              <div className="text-left flex-grow">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-accent-purple uppercase tracking-wider font-extrabold">Rest Timer Active</span>
-                  <span className="w-2 h-2 rounded-full bg-accent-purple animate-ping"></span>
-                </div>
-                <div className="w-32 sm:w-48 h-2 rounded-full bg-white/10 overflow-hidden mt-1.5 border border-white/5">
-                  <div
-                    className="h-full bg-gradient-to-r from-accent-indigo via-accent-purple to-accent-cyan transition-all duration-1000 ease-linear"
-                    style={{ width: `${(restSeconds / restTotal) * 100}%` }}
-                  ></div>
-                </div>
-              </div>
+    <div className="max-w-3xl mx-auto px-3 sm:px-4 pb-24">
+      {/* Slim Persistent Header */}
+      <div className="sticky top-0 z-30 -mx-3 sm:-mx-4 px-3 sm:px-4 py-2.5 bg-background border-b border-border mb-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h1 className="text-sm font-semibold text-text-primary truncate">
+              {currentWorkout?.name || 'Active workout'}
+            </h1>
+            <div className="flex items-center gap-2 text-xs text-text-muted tabular-nums">
+              <button
+                type="button"
+                onClick={() => setIsPaused(!isPaused)}
+                className="inline-flex items-center gap-1 hover:text-text-primary cursor-pointer"
+                title={isPaused ? 'Resume timer' : 'Pause timer'}
+              >
+                {isPaused ? <Play className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} /> : <Pause className="w-3.5 h-3.5" strokeWidth={1.75} />}
+                <span className={isPaused ? 'text-text-muted' : 'text-text-primary font-medium'}>
+                  {formatTime(elapsedSeconds)}
+                </span>
+              </button>
+              <span>·</span>
+              <span>{loggedExercises.length} exercises</span>
             </div>
-            
-            <div className="flex items-center gap-4 shrink-0 w-full sm:w-auto justify-between sm:justify-end">
-              <div className="font-heading font-black text-3xl text-white tracking-widest leading-none flex items-baseline">
-                {restSeconds}
-                <span className="text-xs text-accent-cyan ml-0.5 font-bold">s</span>
-              </div>
-              
-              <div className="flex gap-2">
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Inline Rest Timer */}
+            {restOpen && (
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface-subtle border border-border text-xs tabular-nums">
+                <Timer className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
+                <span className="font-medium text-text-primary">{restSeconds}s</span>
                 <button
                   type="button"
                   onClick={() => handleAddRestTime(30)}
-                  className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-bold text-xs transition-all cursor-pointer shadow-sm"
+                  className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-text-primary cursor-pointer"
                 >
                   +30s
                 </button>
                 <button
                   type="button"
                   onClick={handleSkipRest}
-                  className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-accent-indigo to-accent-purple hover:opacity-90 text-white font-extrabold text-xs shadow-md shadow-accent-purple/20 transition-all cursor-pointer"
+                  className="px-1.5 py-0.5 rounded text-text-muted hover:text-text-primary cursor-pointer"
                 >
-                  Skip ⏭️
+                  Skip
                 </button>
-              </div>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
-
-      {/* Exercises Log Grid */}
-      <div className="space-y-6">
-        {loggedExercises.map((ex, exIdx) => (
-          <div 
-            key={ex.id || exIdx} 
-            onDragOver={(e) => handleDragOver(e, exIdx)}
-            className={`glass-card rounded-2xl p-5 border space-y-4 transition-all duration-200 ${
-              draggedIndex === exIdx 
-                ? 'opacity-40 border-dashed border-accent-purple bg-accent-purple/5 scale-[0.98]' 
-                : 'border-white/5'
-            }`}
-          >
-            
-            {/* Exercise Header */}
-            <div className="flex items-start justify-between pb-3 border-b border-white/5">
-              <div className="flex items-center gap-2">
-                {/* Drag Handle */}
-                <div 
-                  draggable
-                  onDragStart={(e) => handleDragStart(e, exIdx)}
-                  onDragEnd={handleDragEnd}
-                  className="cursor-grab active:cursor-grabbing text-text-muted hover:text-white transition-colors p-1 shrink-0 flex items-center justify-center w-8 h-8 rounded-lg hover:bg-white/5"
-                  title="Drag to reorder"
-                >
-                  <GripVertical className="w-5 h-5" />
-                </div>
-                <div className="w-8 h-8 rounded-lg bg-accent-purple/10 border border-accent-purple/20 flex items-center justify-center text-accent-purple shrink-0">
-                  <Dumbbell className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="font-heading font-bold text-base text-white">{ex.name}</h4>
-                  <div className="flex gap-1.5 mt-0.5">
-                    {ex.muscles.map(m => (
-                      <span key={m} className="text-[9px] font-medium text-text-secondary bg-white/5 border border-white/5 px-1 py-0.2 rounded">
-                        {m}
-                      </span>
-                    ))}
-                    <span className="text-[9px] text-text-muted">· {ex.equipment} · Rest {ex.rest}s</span>
-                  </div>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleAddSet(ex.id)}
-                  className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[#ededed] text-xs font-bold flex items-center gap-1 border border-white/10 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  Set
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleRemoveExercise(ex.id)}
-                  className="p-1.5 rounded-lg bg-white/5 text-text-muted hover:bg-accent-rose/10 hover:text-accent-rose border border-white/10 transition-colors cursor-pointer"
-                  title="Remove Exercise"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Set Logger Rows */}
-            {ex.sets.length > 0 ? (
-              <div className="space-y-2">
-                {/* Headers */}
-                <div className="grid grid-cols-12 gap-2 text-[10px] text-text-muted font-bold uppercase tracking-wider px-2">
-                  <div className="col-span-2 text-center">Set</div>
-                  <div className="col-span-4 text-center">Weight (kg)</div>
-                  <div className="col-span-3 text-center">Reps</div>
-                  <div className="col-span-3 text-right">Log</div>
-                </div>
-
-                {ex.sets.map((set, sIdx) => (
-                  <div
-                    key={set.id}
-                    className={`grid grid-cols-12 gap-2 items-center p-2 rounded-xl border transition-all ${
-                      set.completed
-                        ? 'bg-accent-emerald/5 border-accent-emerald/20'
-                        : 'bg-white/2 border-white/5'
-                    }`}
-                  >
-                    {/* Index */}
-                    <div className="col-span-2 text-center text-xs font-bold text-white">
-                      {sIdx + 1}
-                    </div>
-
-                    {/* Weight Input */}
-                    <div className="col-span-4 flex items-center justify-center">
-                      <input
-                        type="number"
-                        min="0"
-                        step="0.5"
-                        disabled={set.completed}
-                        value={set.weight || ''}
-                        onChange={(e) => handleUpdateSetField(ex.id, set.id, 'weight', parseFloat(e.target.value) || 0)}
-                        placeholder="0"
-                        className="w-full max-w-[80px] text-center px-2 py-1 rounded bg-black/20 border border-white/10 text-xs font-semibold text-white focus:outline-none focus:border-accent-purple disabled:opacity-50"
-                      />
-                    </div>
-
-                    {/* Reps Input */}
-                    <div className="col-span-3 flex items-center justify-center">
-                      <input
-                        type="number"
-                        min="0"
-                        disabled={set.completed}
-                        value={set.reps || ''}
-                        onChange={(e) => handleUpdateSetField(ex.id, set.id, 'reps', parseInt(e.target.value) || 0)}
-                        placeholder="0"
-                        className="w-full max-w-[70px] text-center px-2 py-1 rounded bg-black/20 border border-white/10 text-xs font-semibold text-white focus:outline-none focus:border-accent-purple disabled:opacity-50"
-                      />
-                    </div>
-
-                    {/* Action buttons (Trash & Check) */}
-                    <div className="col-span-3 flex items-center justify-end gap-2 pr-1">
-                      <button
-                        onClick={() => handleRemoveSet(ex.id, set.id)}
-                        disabled={set.completed}
-                        className="p-1 rounded text-text-muted hover:text-accent-rose hover:bg-accent-rose/10 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
-                        title="Delete Set"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={() => handleToggleSetComplete(ex.id, set.id, set.completed, ex.rest)}
-                        className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-all cursor-pointer ${
-                          set.completed
-                            ? 'bg-accent-emerald border-accent-emerald text-white shadow shadow-accent-emerald/20'
-                            : 'border-white/20 hover:border-white/40 text-transparent hover:text-text-muted'
-                        }`}
-                      >
-                        <Check className="w-4 h-4 stroke-[3px]" />
-                      </button>
-                    </div>
-
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-4 text-xs text-text-muted">
-                No sets logged. Click "+ Set" to add sets.
               </div>
             )}
 
+            <Button variant="ghost" size="sm" onClick={handleCancel}>
+              Cancel
+            </Button>
+            <Button variant="primary" size="sm" onClick={handleFinish}>
+              Finish
+            </Button>
           </div>
-        ))}
+        </div>
       </div>
 
-      {/* Add Exercise Trigger Button */}
-      <div className="mt-4 mb-6 flex justify-center">
-        <button
+      {/* Dense Exercise Set Tables */}
+      <div className="space-y-4">
+        {loggedExercises.map((ex, exIdx) => {
+          const prevSets = previousMap[(ex.name || '').toLowerCase()] || [];
+          return (
+            <section
+              key={ex.id || exIdx}
+              onDragOver={(e) => handleDragOver(e, exIdx)}
+              className={`border border-border rounded-lg bg-surface overflow-hidden transition-opacity duration-150 ${
+                draggedIndex === exIdx ? 'opacity-50 border-dashed border-accent' : ''
+              }`}
+            >
+              {/* Exercise Header */}
+              <div className="flex items-center justify-between gap-2 px-3 py-2.5 bg-surface-subtle border-b border-border">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div
+                    draggable
+                    onDragStart={(e) => handleDragStart(e, exIdx)}
+                    onDragEnd={handleDragEnd}
+                    className="cursor-grab active:cursor-grabbing text-text-muted hover:text-text-primary p-1 shrink-0"
+                    title="Drag to reorder"
+                  >
+                    <GripVertical className="w-4 h-4" strokeWidth={1.75} />
+                  </div>
+                  <div className="min-w-0">
+                    <ExerciseName exercise={ex} className="text-sm font-semibold text-text-primary truncate" />
+                    <p className="text-xs text-text-muted truncate">
+                      {(ex.muscles || []).join(', ')} · {ex.equipment} · {ex.rest}s rest
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1 shrink-0">
+                  <Button variant="secondary" size="sm" onClick={() => handleAddSet(ex.id)}>
+                    <Plus className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    Add set
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveExercise(ex.id)}
+                    className="p-2 rounded-md text-text-muted hover:text-danger hover:bg-danger-subtle transition-colors duration-150 cursor-pointer"
+                    title="Remove exercise"
+                  >
+                    <Trash2 className="w-4 h-4" strokeWidth={1.75} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Set Table */}
+              {ex.sets.length > 0 ? (
+                <div className="w-full overflow-x-auto">
+                  <table className="w-full border-collapse text-sm">
+                    <thead>
+                      <tr className="border-b border-border text-xs font-medium text-text-muted">
+                        <th className="py-2 px-2.5 text-center w-10">Set</th>
+                        <th className="py-2 px-2 text-left">Previous</th>
+                        <th className="py-2 px-2 text-center w-24">kg</th>
+                        <th className="py-2 px-2 text-center w-20">Reps</th>
+                        <th className="py-2 px-2.5 text-right w-24">Done</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {ex.sets.map((set, sIdx) => {
+                        const prev = prevSets[sIdx];
+                        return (
+                          <tr
+                            key={set.id}
+                            className={`transition-colors duration-150 ${
+                              set.completed ? 'bg-success-subtle' : ''
+                            }`}
+                          >
+                            <td className="py-1.5 px-2.5 text-center text-xs font-medium text-text-secondary tabular-nums">
+                              {sIdx + 1}
+                            </td>
+                            <td className="py-1.5 px-2 text-xs text-text-muted tabular-nums whitespace-nowrap">
+                              {prev ? `${prev.weight || 0} × ${prev.reps || 0}` : '—'}
+                            </td>
+                            <td className="py-1.5 px-1.5">
+                              <input
+                                type="number"
+                                inputMode="decimal"
+                                min="0"
+                                step="0.5"
+                                disabled={set.completed}
+                                value={set.weight || ''}
+                                onChange={(e) =>
+                                  handleUpdateSetField(ex.id, set.id, 'weight', parseFloat(e.target.value) || 0)
+                                }
+                                placeholder={prev ? String(prev.weight || 0) : '0'}
+                                className="w-full min-h-[44px] text-center px-2 py-1 rounded-md bg-background border border-border text-sm font-medium text-text-primary tabular-nums focus:outline-none focus:border-accent disabled:opacity-60"
+                              />
+                            </td>
+                            <td className="py-1.5 px-1.5">
+                              <input
+                                type="number"
+                                inputMode="numeric"
+                                min="0"
+                                disabled={set.completed}
+                                value={set.reps || ''}
+                                onChange={(e) =>
+                                  handleUpdateSetField(ex.id, set.id, 'reps', parseInt(e.target.value) || 0)
+                                }
+                                placeholder={prev ? String(prev.reps || 10) : '10'}
+                                className="w-full min-h-[44px] text-center px-2 py-1 rounded-md bg-background border border-border text-sm font-medium text-text-primary tabular-nums focus:outline-none focus:border-accent disabled:opacity-60"
+                              />
+                            </td>
+                            <td className="py-1.5 px-2.5">
+                              <div className="flex items-center justify-end gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveSet(ex.id, set.id)}
+                                  disabled={set.completed}
+                                  className="min-h-[44px] min-w-[36px] flex items-center justify-center rounded-md text-text-muted hover:text-danger disabled:opacity-30 cursor-pointer"
+                                  title="Delete set"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleSetComplete(ex.id, set.id, set.completed, ex.rest)}
+                                  aria-label={set.completed ? 'Mark set incomplete' : 'Complete set'}
+                                  className={`min-h-[44px] min-w-[44px] rounded-md border flex items-center justify-center transition-colors duration-150 cursor-pointer ${
+                                    set.completed
+                                      ? 'bg-success border-success text-white'
+                                      : 'bg-background border-border hover:border-border-strong text-text-muted hover:text-text-primary'
+                                  }`}
+                                >
+                                  <Check className="w-4 h-4" strokeWidth={2} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="py-6 text-center text-xs text-text-muted">
+                  No sets in this exercise. Use &ldquo;Add set&rdquo; above.
+                </div>
+              )}
+            </section>
+          );
+        })}
+      </div>
+
+      {/* Add Exercise Trigger */}
+      <div className="mt-4">
+        <Button
+          variant="secondary"
+          size="lg"
           onClick={() => setIsAddExModalOpen(true)}
-          className="px-5 py-3.5 rounded-2xl bg-white/5 border border-dashed border-white/20 hover:border-white/40 text-text-secondary hover:text-white font-bold text-xs transition-all flex items-center gap-2 cursor-pointer w-full justify-center bg-white/2"
+          className="w-full"
         >
-          <Plus className="w-4 h-4 text-accent-purple" />
-          Add Exercise to Session
-        </button>
-      </div>
-
-      {/* Main Actions */}
-      <div className="mt-8 flex flex-col sm:flex-row gap-4">
-        <button
-          onClick={handleCancel}
-          className="flex-1 py-3.5 rounded-xl bg-white/5 border border-white/10 hover:bg-accent-rose/10 hover:border-accent-rose/30 hover:text-accent-rose text-[#ededed] font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-        >
-          <X className="w-5 h-5" />
-          Cancel Workout
-        </button>
-        <button
-          onClick={handleFinish}
-          className="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-accent-indigo to-accent-purple hover:opacity-90 font-bold text-white shadow-lg shadow-accent-purple/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-        >
-          <Check className="w-5 h-5 stroke-[3px]" />
-          Finish Workout
-        </button>
+          <Plus className="w-4 h-4" strokeWidth={1.75} />
+          Add exercise
+        </Button>
       </div>
 
       {mounted && isAddExModalOpen && createPortal(
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 animate-fade-in text-white text-left animate-fade-in">
           {/* Backdrop */}
           <div 
-            className="absolute inset-0 bg-black/75 backdrop-blur-md cursor-pointer"
+            className="absolute inset-0 bg-black/75  cursor-pointer"
             onClick={() => {
               setIsAddExModalOpen(false);
               setIsCreatingCustom(false);
@@ -687,10 +671,10 @@ export default function TrackerTab({
           />
           
           {/* Card */}
-          <div className="relative w-full max-w-lg max-h-[80vh] overflow-y-auto rounded-3xl border border-white/10 bg-[#0a0a0f]/95 p-6 shadow-2xl backdrop-blur-xl animate-scale-up z-10 scrollbar-none space-y-6">
+          <div className="relative w-full max-w-lg max-h-[80vh] overflow-y-auto rounded-lg border border-border bg-background p-6 animate-scale-up z-10 scrollbar-none space-y-6">
             
             {/* Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-white/5">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
               <div>
                 <h3 className="font-heading font-black text-lg text-white">Add Exercise</h3>
                 <p className="text-text-secondary text-xs mt-0.5">Customize your active training session.</p>
@@ -708,13 +692,13 @@ export default function TrackerTab({
             </div>
 
             {/* Toggle tabs for Search vs Create Custom */}
-            <div className="flex bg-white/5 border border-white/5 rounded-xl p-1">
+            <div className="flex bg-white/5 border border-border rounded-xl p-1">
               <button
                 type="button"
                 onClick={() => setIsCreatingCustom(false)}
                 className={`flex-1 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
                   !isCreatingCustom
-                    ? 'bg-gradient-to-r from-accent-indigo to-accent-purple text-white shadow'
+                    ? 'bg-accent text-white shadow'
                     : 'text-text-secondary hover:text-white'
                 }`}
               >
@@ -725,7 +709,7 @@ export default function TrackerTab({
                 onClick={() => setIsCreatingCustom(true)}
                 className={`flex-1 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
                   isCreatingCustom
-                    ? 'bg-gradient-to-r from-accent-indigo to-accent-purple text-white shadow'
+                    ? 'bg-accent text-white shadow'
                     : 'text-text-secondary hover:text-white'
                 }`}
               >
@@ -736,7 +720,7 @@ export default function TrackerTab({
             {!isCreatingCustom ? (
               /* Search Existing tab */
               <div className="space-y-4">
-                <div className="flex items-center gap-2.5 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5">
+                <div className="flex items-center gap-2.5 bg-white/5 border border-border rounded-xl px-3.5 py-2.5">
                   <Search className="w-4 h-4 text-text-muted shrink-0" />
                   <input
                     type="text"
@@ -747,7 +731,7 @@ export default function TrackerTab({
                   />
                 </div>
 
-                <div className="max-h-60 overflow-y-auto divide-y divide-white/5 border border-white/5 rounded-2xl bg-black/20 scrollbar-none">
+                <div className="max-h-60 overflow-y-auto divide-y divide-white/5 border border-border rounded-lg bg-black/20 scrollbar-none">
                   {allExerciseSuggestions
                     .filter(ex => ex.name.toLowerCase().includes(exSearchQuery.toLowerCase()))
                     .slice(0, 30)
@@ -756,13 +740,13 @@ export default function TrackerTab({
                         key={ex.id || ex.name}
                         type="button"
                         onClick={() => handleAddExistingExercise(ex)}
-                        className="w-full px-4 py-3 hover:bg-[#12121a] hover:bg-opacity-50 text-left transition-colors cursor-pointer flex items-center justify-between gap-4 border-none bg-transparent"
+                        className="w-full px-4 py-3 hover:bg-surface hover:bg-opacity-50 text-left transition-colors cursor-pointer flex items-center justify-between gap-4 border-none bg-transparent"
                       >
                         <div>
                           <span className="font-bold text-sm text-white block">{ex.name}</span>
                           <span className="text-[10px] text-text-muted capitalize">{ex.equipment}</span>
                         </div>
-                        <span className="text-[9px] text-text-secondary bg-white/5 px-2 py-0.5 rounded border border-white/5 uppercase font-bold shrink-0">
+                        <span className="text-[9px] text-text-secondary bg-white/5 px-2 py-0.5 rounded border border-border uppercase font-bold shrink-0">
                           {ex.muscles?.slice(0, 2).join(', ')}
                         </span>
                       </button>
@@ -787,7 +771,7 @@ export default function TrackerTab({
                     value={customName}
                     onChange={(e) => setCustomName(e.target.value)}
                     placeholder="e.g. Incline Cable Press"
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-text-muted focus:border-accent-purple/50 focus:outline-none transition-all"
+                    className="w-full bg-white/5 border border-border rounded-xl px-4 py-3 text-sm text-white placeholder-text-muted focus:border-accent-purple/50 focus:outline-none transition-all"
                   />
                 </div>
 
@@ -799,7 +783,7 @@ export default function TrackerTab({
                     <select
                       value={customEquipment}
                       onChange={(e) => setCustomEquipment(e.target.value)}
-                      className="w-full bg-[#12121a] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:border-accent-purple/50 focus:outline-none transition-all"
+                      className="w-full bg-surface border border-border rounded-xl px-4 py-3 text-sm text-white focus:border-accent-purple/50 focus:outline-none transition-all"
                     >
                       {['Barbell', 'Dumbbell', 'Cable', 'Machine', 'Bodyweight', 'Kettlebell', 'Band'].map(eq => (
                         <option key={eq} value={eq}>{eq}</option>
@@ -816,7 +800,7 @@ export default function TrackerTab({
                       value={customRest}
                       onChange={(e) => setCustomRest(parseInt(e.target.value) || 0)}
                       placeholder="e.g. 60"
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-text-muted focus:border-accent-purple/50 focus:outline-none transition-all"
+                      className="w-full bg-white/5 border border-border rounded-xl px-4 py-3 text-sm text-white placeholder-text-muted focus:border-accent-purple/50 focus:outline-none transition-all"
                     />
                   </div>
                 </div>
@@ -825,7 +809,7 @@ export default function TrackerTab({
                   <label className="text-[10px] text-text-muted font-bold uppercase tracking-wider block text-left mb-1.5">
                     Target Muscles Hit
                   </label>
-                  <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto p-2 bg-black/25 rounded-2xl border border-white/5">
+                  <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto p-2 bg-black/25 rounded-lg border border-border">
                     {['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Quads', 'Hamstrings', 'Glutes', 'Calves', 'Core'].map(muscle => {
                       const isSelected = customMuscles.includes(muscle);
                       return (
@@ -840,7 +824,7 @@ export default function TrackerTab({
                           className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                             isSelected
                               ? 'bg-accent-purple/20 border-accent-purple text-white shadow'
-                              : 'bg-white/5 border-white/5 text-text-secondary hover:border-white/10 hover:text-white'
+                              : 'bg-white/5 border-border text-text-secondary hover:border-border hover:text-white'
                           }`}
                         >
                           {muscle}
@@ -850,18 +834,18 @@ export default function TrackerTab({
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-3 pt-4 border-t border-white/5">
+                <div className="flex justify-end gap-3 pt-4 border-t border-border">
                   <button
                     type="button"
                     onClick={() => setIsCreatingCustom(false)}
-                    className="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white font-semibold text-xs hover:bg-white/10 transition-all cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-white/5 border border-border text-white font-semibold text-xs hover:bg-white/10 transition-all cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={handleCreateAndAddExercise}
-                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-accent-indigo via-accent-purple to-accent-cyan hover:opacity-90 font-bold text-white shadow-lg text-xs transition-all cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl bg-accent hover:opacity-90 font-bold text-white text-xs transition-all cursor-pointer"
                   >
                     Create & Add
                   </button>

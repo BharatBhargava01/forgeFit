@@ -1,12 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { Apple, Utensils, Zap, Plus, Loader2, Sparkles, Trash2, Check } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Plus, Loader2, Trash2, Search, RotateCcw } from 'lucide-react';
+import { Button, Input, Select, ProgressBar, EmptyState } from '@/components/ui';
+
+const MEAL_GROUPS = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
 
 export default function NutritionTab({ showToast }) {
   const [calorieTarget, setCalorieTarget] = useState(2500);
   const [dietType, setDietType] = useState('Standard');
   const [macroFocus, setMacroFocus] = useState('Balanced');
-  
+
   const [meals, setMeals] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const [newMealName, setNewMealName] = useState('');
   const [newMealCalories, setNewMealCalories] = useState('');
@@ -17,21 +21,23 @@ export default function NutritionTab({ showToast }) {
 
   const [aiMealPlan, setAiMealPlan] = useState(null);
   const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState(null);
 
-  // Load custom diet setups if saved
   useEffect(() => {
     const savedTarget = localStorage.getItem('wg_nutrition_target');
     const savedDiet = localStorage.getItem('wg_nutrition_diet');
     const savedMacro = localStorage.getItem('wg_nutrition_macro');
     const savedMeals = localStorage.getItem('wg_meals_log');
-    
-    if (savedTarget) setCalorieTarget(parseInt(savedTarget));
+
+    if (savedTarget) setCalorieTarget(parseInt(savedTarget, 10));
     if (savedDiet) setDietType(savedDiet);
     if (savedMacro) setMacroFocus(savedMacro);
     if (savedMeals) {
       try {
         setMeals(JSON.parse(savedMeals));
-      } catch (e) { /* fallback */ }
+      } catch {
+        // fallback
+      }
     }
   }, []);
 
@@ -42,57 +48,61 @@ export default function NutritionTab({ showToast }) {
 
   const handleAddMeal = (e) => {
     e.preventDefault();
-    if (!newMealName || !newMealCalories) {
-      showToast('Please fill in meal name and calories.', 'error');
+    if (!newMealCalories) {
+      showToast('Enter calories to log.', 'error');
       return;
     }
 
-    const cals = parseInt(newMealCalories) || 0;
-    const prot = parseInt(newMealProtein) || 0;
-
-    // Use manual inputs if defined, otherwise fall back to estimation ratios
-    const carbsVal = newMealCarbs !== '' ? (parseInt(newMealCarbs) || 0) : Math.round((cals * 0.4) / 4);
-    const fatsVal = newMealFats !== '' ? (parseInt(newMealFats) || 0) : Math.round((cals * 0.35) / 9);
+    const cals = parseInt(newMealCalories, 10) || 0;
+    const prot = parseInt(newMealProtein, 10) || 0;
+    const carbsVal = newMealCarbs !== '' ? parseInt(newMealCarbs, 10) || 0 : Math.round((cals * 0.4) / 4);
+    const fatsVal = newMealFats !== '' ? parseInt(newMealFats, 10) || 0 : Math.round((cals * 0.35) / 9);
+    const label = newMealName.trim() || `Quick add (${cals} kcal)`;
 
     const newMeal = {
       id: Date.now().toString(),
       type: newMealType,
-      name: newMealName,
+      name: label,
       calories: cals,
       protein: prot,
       carbs: carbsVal,
-      fats: fatsVal
+      fats: fatsVal,
     };
 
-    const updated = [...meals, newMeal];
-    saveMealsToCache(updated);
-    
-    // Clear form inputs
+    saveMealsToCache([...meals, newMeal]);
     setNewMealName('');
     setNewMealCalories('');
     setNewMealProtein('');
     setNewMealCarbs('');
     setNewMealFats('');
-    
-    showToast(`Logged ${newMealName} to ${newMealType}! 🍏`, 'success');
+    showToast(`Logged ${label} to ${newMealType}.`, 'success');
+  };
+
+  const handleQuickRepeat = (meal) => {
+    const repeated = {
+      ...meal,
+      id: Date.now().toString(),
+      type: newMealType,
+    };
+    saveMealsToCache([...meals, repeated]);
+    showToast(`Added ${meal.name} to ${newMealType}.`, 'success');
   };
 
   const handleDeleteMeal = (id) => {
-    const updated = meals.filter(m => m.id !== id);
-    saveMealsToCache(updated);
-    showToast('Meal removed from log.', 'info');
+    saveMealsToCache(meals.filter((m) => m.id !== id));
+    showToast('Meal removed.', 'info');
   };
 
   const handleSaveSettings = () => {
-    localStorage.setItem('wg_nutrition_target', calorieTarget);
+    localStorage.setItem('wg_nutrition_target', String(calorieTarget));
     localStorage.setItem('wg_nutrition_diet', dietType);
     localStorage.setItem('wg_nutrition_macro', macroFocus);
-    showToast('Nutrition settings updated!', 'success');
+    showToast('Nutrition targets saved.', 'success');
   };
 
-  // Generate Meal Plan using Gemini chat endpoint
   const handleGenerateMealPlan = async () => {
     setAiLoading(true);
+    setAiError(null);
     setAiMealPlan(null);
     try {
       const prompt = `Generate a customized daily fitness meal plan.
@@ -102,387 +112,384 @@ Macro Focus: ${macroFocus}
 
 Please structure the meal plan with:
 1. Short overview of daily macro distributions.
-2. Breakfast, Lunch, Dinner, and 1 Healthy Snack.
-3. For each meal, provide name, calories, protein (g), carbs (g), fats (g), and brief preparation instructions.
-
-Keep the tone encouraging, structured, and easy to read.`;
+2. Breakfast, Lunch, Dinner, and 1 Snack.
+3. For each meal, provide name, calories, protein (g), carbs (g), fats (g), and brief preparation instructions.`;
 
       const res = await fetch('/api/workouts/ai-chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          messages: [{ role: 'user', content: prompt }]
-        })
+          messages: [{ role: 'user', content: prompt }],
+        }),
       });
 
-      if (!res.ok) {
-        throw new Error('Failed to generate plan');
-      }
-
+      if (!res.ok) throw new Error('Failed to generate plan');
       const data = await res.json();
       setAiMealPlan(data.content);
-      showToast('AI Meal Plan ready! 🥗', 'success');
-    } catch (err) {
-      console.error(err);
-      showToast('Failed to generate AI meal plan. Check API settings.', 'error');
+    } catch {
+      setAiError('Could not generate meal plan. Check API configuration and retry.');
     } finally {
       setAiLoading(false);
     }
   };
 
-  // Calculations
   const totalCaloriesConsumed = meals.reduce((acc, curr) => acc + curr.calories, 0);
   const totalProteinConsumed = meals.reduce((acc, curr) => acc + curr.protein, 0);
   const totalCarbsConsumed = meals.reduce((acc, curr) => acc + curr.carbs, 0);
   const totalFatsConsumed = meals.reduce((acc, curr) => acc + curr.fats, 0);
-  const calPercent = Math.min(100, Math.round((totalCaloriesConsumed / calorieTarget) * 100));
+  const caloriesRemaining = calorieTarget - totalCaloriesConsumed;
 
-  // Macro Target Distributions
-  const macroDist = {
-    Balanced: { p: 30, c: 45, f: 25 },
-    HighProtein: { p: 40, c: 35, f: 25 },
-    Keto: { p: 25, c: 5, f: 70 },
-    LowFat: { p: 25, c: 60, f: 15 }
-  }[macroFocus] || { p: 30, c: 45, f: 25 };
+  const macroDist =
+    {
+      Balanced: { p: 30, c: 45, f: 25 },
+      HighProtein: { p: 40, c: 35, f: 25 },
+      Keto: { p: 25, c: 5, f: 70 },
+      LowFat: { p: 25, c: 60, f: 15 },
+    }[macroFocus] || { p: 30, c: 45, f: 25 };
 
   const targetProtein = Math.round((calorieTarget * (macroDist.p / 100)) / 4);
   const targetCarbs = Math.round((calorieTarget * (macroDist.c / 100)) / 4);
   const targetFats = Math.round((calorieTarget * (macroDist.f / 100)) / 9);
 
+  // Recent unique meals for fast re-add
+  const recentUnique = useMemo(() => {
+    const seen = new Set();
+    const out = [];
+    for (let i = meals.length - 1; i >= 0; i--) {
+      const key = meals[i].name.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(meals[i]);
+      }
+      if (out.length >= 4) break;
+    }
+    return out;
+  }, [meals]);
+
+  const filteredMeals = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return meals;
+    return meals.filter((m) => m.name.toLowerCase().includes(q) || m.type.toLowerCase().includes(q));
+  }, [meals, searchQuery]);
+
   return (
-    <div className="p-6 space-y-6">
-      
-      {/* Title */}
-      <div>
-        <h2 className="font-heading font-extrabold text-3xl text-white tracking-tight">
-          Nutrition & Meal <span className="text-gradient">Planning</span>
-        </h2>
-        <p className="text-[#a0a0b8] text-xs sm:text-sm font-medium mt-0.5">
-          Plan meals, track macro distribution, and generate AI meal routines.
-        </p>
+    <div className="max-w-5xl mx-auto px-4 py-6 space-y-6 pb-24">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h1 className="text-lg font-semibold text-text-primary">Nutrition</h1>
+          <p className="text-xs text-text-muted">Daily calories, macros, and meal log</p>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        {/* Left column: Goals & Tracker */}
-        <div className="lg:col-span-4 space-y-6">
-          
-          {/* Calorie configuration Card */}
-          <div className="bg-[#12121a] rounded-[2rem] p-5 shadow-sm border border-white/10 text-white">
-            <h3 className="font-heading font-extrabold text-sm text-[#ededed] mb-4 flex items-center gap-2">
-              <Apple className="w-4.5 h-4.5 text-orange-500" />
-              Diet Configuration
-            </h3>
+      {/* Compact Daily Summary Row */}
+      <section className="border border-border rounded-lg bg-surface p-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 items-center">
+          <div>
+            <span className="text-xs text-text-muted block">Calories remaining</span>
+            <div className="flex items-baseline gap-1.5 mt-0.5 tabular-nums">
+              <span className={`text-xl font-semibold ${caloriesRemaining < 0 ? 'text-danger' : 'text-text-primary'}`}>
+                {caloriesRemaining}
+              </span>
+              <span className="text-xs text-text-muted">
+                / {calorieTarget} kcal
+              </span>
+            </div>
+            <ProgressBar
+              value={totalCaloriesConsumed}
+              max={calorieTarget}
+              tone={caloriesRemaining < 0 ? 'danger' : 'accent'}
+              className="mt-2"
+            />
+          </div>
 
-            <div className="space-y-4">
-              <div>
-                <div className="flex justify-between text-xs font-bold text-[#ededed] mb-1">
-                  <span>Daily Calorie Target</span>
-                  <span>{calorieTarget} kcal</span>
-                </div>
-                <input
-                  type="range"
-                  min="1200"
-                  max="5000"
-                  step="50"
-                  value={calorieTarget}
-                  onChange={(e) => setCalorieTarget(parseInt(e.target.value))}
-                  className="w-full h-1.5 bg-[#161624] rounded-lg appearance-none cursor-pointer accent-[#a389f4]"
+          <div>
+            <div className="flex justify-between text-xs mb-1.5 tabular-nums">
+              <span className="text-text-muted">Protein</span>
+              <span className="font-medium text-text-primary">
+                {totalProteinConsumed} / {targetProtein} g
+              </span>
+            </div>
+            <ProgressBar value={totalProteinConsumed} max={targetProtein || 1} tone="accent" />
+          </div>
+
+          <div>
+            <div className="flex justify-between text-xs mb-1.5 tabular-nums">
+              <span className="text-text-muted">Carbs</span>
+              <span className="font-medium text-text-primary">
+                {totalCarbsConsumed} / {targetCarbs} g
+              </span>
+            </div>
+            <ProgressBar value={totalCarbsConsumed} max={targetCarbs || 1} tone="success" />
+          </div>
+
+          <div>
+            <div className="flex justify-between text-xs mb-1.5 tabular-nums">
+              <span className="text-text-muted">Fat</span>
+              <span className="font-medium text-text-primary">
+                {totalFatsConsumed} / {targetFats} g
+              </span>
+            </div>
+            <ProgressBar value={totalFatsConsumed} max={targetFats || 1} tone="warning" />
+          </div>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left: Fast Add + Targets */}
+        <div className="lg:col-span-5 space-y-4">
+          <section className="border border-border rounded-lg bg-surface p-4 space-y-4">
+            <h2 className="text-sm font-semibold text-text-primary">Add meal</h2>
+
+            <form onSubmit={handleAddMeal} className="space-y-3">
+              <div className="grid grid-cols-2 gap-2.5">
+                <Select
+                  id="meal-type"
+                  label="Group"
+                  value={newMealType}
+                  onChange={(e) => setNewMealType(e.target.value)}
+                >
+                  {MEAL_GROUPS.map((g) => (
+                    <option key={g} value={g}>
+                      {g === 'Snack' ? 'Snacks' : g}
+                    </option>
+                  ))}
+                </Select>
+
+                <Input
+                  id="meal-cals"
+                  label="Calories (quick add)"
+                  type="number"
+                  inputMode="numeric"
+                  numeric
+                  placeholder="350"
+                  value={newMealCalories}
+                  onChange={(e) => setNewMealCalories(e.target.value)}
                 />
               </div>
 
-              <div>
-                <label className="text-[10px] text-text-secondary font-bold block mb-1">Diet Style</label>
-                <select
-                  value={dietType}
-                  onChange={(e) => setDietType(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#161624] border border-white/10 text-xs font-semibold outline-none text-white focus:border-accent-purple"
-                >
-                  <option value="Standard">Standard (No exclusions)</option>
-                  <option value="Vegetarian">Vegetarian</option>
-                  <option value="Vegan">Vegan</option>
-                  <option value="Keto">Ketogenic</option>
-                  <option value="Mediterranean">Mediterranean</option>
-                  <option value="Paleo">Paleo</option>
-                </select>
+              <Input
+                id="meal-name"
+                label="Item name (optional)"
+                type="text"
+                placeholder="Oatmeal with berries"
+                value={newMealName}
+                onChange={(e) => setNewMealName(e.target.value)}
+              />
+
+              <div className="grid grid-cols-3 gap-2">
+                <Input
+                  id="meal-protein"
+                  label="Protein (g)"
+                  type="number"
+                  inputMode="numeric"
+                  numeric
+                  placeholder="0"
+                  value={newMealProtein}
+                  onChange={(e) => setNewMealProtein(e.target.value)}
+                />
+                <Input
+                  id="meal-carbs"
+                  label="Carbs (g)"
+                  type="number"
+                  inputMode="numeric"
+                  numeric
+                  placeholder="auto"
+                  value={newMealCarbs}
+                  onChange={(e) => setNewMealCarbs(e.target.value)}
+                />
+                <Input
+                  id="meal-fats"
+                  label="Fat (g)"
+                  type="number"
+                  inputMode="numeric"
+                  numeric
+                  placeholder="auto"
+                  value={newMealFats}
+                  onChange={(e) => setNewMealFats(e.target.value)}
+                />
               </div>
 
-              <div>
-                <label className="text-[10px] text-text-secondary font-bold block mb-1">Macronutrient Target Focus</label>
-                <select
-                  value={macroFocus}
-                  onChange={(e) => setMacroFocus(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#161624] border border-white/10 text-xs font-semibold outline-none text-white focus:border-accent-purple"
-                >
-                  <option value="Balanced">Balanced (30% P / 45% C / 25% F)</option>
-                  <option value="HighProtein">High Protein (40% P / 35% C / 25% F)</option>
-                  <option value="Keto">Keto Focus (25% P / 5% C / 70% F)</option>
-                  <option value="LowFat">Low Fat (25% P / 60% C / 15% F)</option>
-                </select>
-              </div>
+              <Button type="submit" variant="primary" size="lg" className="w-full">
+                <Plus className="w-4 h-4" strokeWidth={1.75} />
+                Add entry
+              </Button>
+            </form>
 
-              <button
-                onClick={handleSaveSettings}
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-accent-indigo to-accent-purple hover:opacity-90 text-white font-extrabold text-xs shadow-md transition-all cursor-pointer mt-2"
-              >
-                Save Settings
-              </button>
-            </div>
-          </div>
-
-          {/* Macro distribution widget */}
-          <div className="bg-[#12121a] rounded-[2rem] p-5 shadow-sm border border-white/10 text-white space-y-4">
-            <h3 className="font-heading font-extrabold text-sm text-[#ededed] flex items-center gap-2">
-              <Zap className="w-4.5 h-4.5 text-yellow-500 fill-yellow-500" />
-              Daily Macro Progress
-            </h3>
-
-            {/* Calories Progress circular meter replacement */}
-            <div className="space-y-1 bg-[#161624] rounded-2xl p-4 text-center border border-white/5">
-              <span className="text-[10px] text-text-secondary font-bold block">TOTAL CALORIES CONSUMED</span>
-              <div className="flex items-baseline justify-center gap-1 mt-1">
-                <span className="text-3xl font-black text-white">{totalCaloriesConsumed}</span>
-                <span className="text-[#a0a0b8] text-xs font-bold">/ {calorieTarget} kcal</span>
-              </div>
-              <div className="w-full bg-[#12121a] h-2.5 rounded-full overflow-hidden mt-3">
-                <div className="bg-[#a389f4] h-full rounded-full transition-all duration-500" style={{ width: `${calPercent}%` }} />
-              </div>
-              <span className="text-[9px] text-[#a0a0b8] font-bold block mt-2">{calPercent}% of target calorie limit reached</span>
-            </div>
-
-            {/* Individual Macros Bars */}
-            <div className="space-y-3.5 pt-2">
-              {/* Protein */}
-              <div className="space-y-1">
-                <div className="flex justify-between text-xs font-bold text-[#ededed]">
-                  <span>Protein</span>
-                  <span className="font-medium text-[#a0a0b8]">{totalProteinConsumed}g / {targetProtein}g</span>
-                </div>
-                <div className="w-full bg-[#161624] h-2 rounded-full overflow-hidden">
-                  <div className="bg-red-400 h-full rounded-full transition-all duration-300" style={{ width: `${Math.min(100, Math.round((totalProteinConsumed / (targetProtein || 1)) * 100))}%` }} />
-                </div>
-              </div>
-
-              {/* Carbs */}
-              <div className="space-y-1">
-                <div className="flex justify-between text-xs font-bold text-[#ededed]">
-                  <span>Carbohydrates</span>
-                  <span className="font-medium text-[#a0a0b8]">{totalCarbsConsumed}g / {targetCarbs}g</span>
-                </div>
-                <div className="w-full bg-[#161624] h-2 rounded-full overflow-hidden">
-                  <div className="bg-amber-400 h-full rounded-full transition-all duration-300" style={{ width: `${Math.min(100, Math.round((totalCarbsConsumed / (targetCarbs || 1)) * 100))}%` }} />
-                </div>
-              </div>
-
-              {/* Fats */}
-              <div className="space-y-1">
-                <div className="flex justify-between text-xs font-bold text-[#ededed]">
-                  <span>Fats</span>
-                  <span className="font-medium text-[#a0a0b8]">{totalFatsConsumed}g / {targetFats}g</span>
-                </div>
-                <div className="w-full bg-[#161624] h-2 rounded-full overflow-hidden">
-                  <div className="bg-blue-400 h-full rounded-full transition-all duration-300" style={{ width: `${Math.min(100, Math.round((totalFatsConsumed / (targetFats || 1)) * 100))}%` }} />
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        {/* Center column (8 Cols): Meal Logs and AI Meal Generator */}
-        <div className="lg:col-span-8 space-y-6">
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            {/* Meal Logger Form & History */}
-            <div className="bg-[#12121a] rounded-[2rem] p-5 shadow-sm border border-white/10 text-white space-y-4">
-              <h3 className="font-heading font-extrabold text-sm text-[#ededed] flex items-center gap-2">
-                <Utensils className="w-4.5 h-4.5 text-indigo-500" />
-                Meal Log Book
-              </h3>
-
-              <form onSubmit={handleAddMeal} className="space-y-3.5 bg-[#161624] rounded-2xl p-4 text-left border border-white/10">
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="text-[9px] text-[#a0a0b8] font-bold block mb-0.5">Meal Type</label>
-                    <select
-                      value={newMealType}
-                      onChange={(e) => setNewMealType(e.target.value)}
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#12121a] border border-white/10 text-xs font-semibold outline-none text-white focus:border-accent-purple"
+            {recentUnique.length > 0 && (
+              <div className="pt-3 border-t border-border space-y-2">
+                <span className="text-xs font-medium text-text-muted block">Recent</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {recentUnique.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleQuickRepeat(item)}
+                      className="px-2.5 py-1 text-xs bg-surface-subtle border border-border rounded-md text-text-secondary hover:text-text-primary hover:border-border-strong transition-colors duration-150 tabular-nums cursor-pointer"
                     >
-                      <option value="Breakfast">Breakfast</option>
-                      <option value="Lunch">Lunch</option>
-                      <option value="Dinner">Dinner</option>
-                      <option value="Snack">Snack</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-[9px] text-[#a0a0b8] font-bold block mb-0.5">Calories (kcal)</label>
-                    <input
-                      type="number"
-                      placeholder="e.g. 350"
-                      value={newMealCalories}
-                      onChange={(e) => setNewMealCalories(e.target.value)}
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#12121a] border border-white/10 text-xs font-semibold outline-none text-white focus:border-accent-purple"
-                    />
-                  </div>
+                      + {item.name} ({item.calories})
+                    </button>
+                  ))}
                 </div>
-
-                <div>
-                  <label className="text-[9px] text-[#a0a0b8] font-bold block mb-0.5">Meal Name / Description</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Avocado Toast"
-                    value={newMealName}
-                    onChange={(e) => setNewMealName(e.target.value)}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-[#12121a] border border-white/10 text-xs font-semibold outline-none text-white focus:border-accent-purple"
-                  />
-                </div>
-
-                <div className="grid grid-cols-3 gap-2">
-                  <div>
-                    <label className="text-[9px] text-[#a0a0b8] font-bold block mb-0.5">Protein (g)</label>
-                    <input
-                      type="number"
-                      placeholder="e.g. 15"
-                      value={newMealProtein}
-                      onChange={(e) => setNewMealProtein(e.target.value)}
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#12121a] border border-white/10 text-xs font-semibold outline-none text-white focus:border-accent-purple"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[9px] text-[#a0a0b8] font-bold block mb-0.5">Carbs (g)</label>
-                    <input
-                      type="number"
-                      placeholder="e.g. 45"
-                      value={newMealCarbs}
-                      onChange={(e) => setNewMealCarbs(e.target.value)}
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#12121a] border border-white/10 text-xs font-semibold outline-none text-white focus:border-accent-purple"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[9px] text-[#a0a0b8] font-bold block mb-0.5">Fats (g)</label>
-                    <input
-                      type="number"
-                      placeholder="e.g. 10"
-                      value={newMealFats}
-                      onChange={(e) => setNewMealFats(e.target.value)}
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#12121a] border border-white/10 text-xs font-semibold outline-none text-white focus:border-accent-purple"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full py-2 rounded-lg bg-[#a389f4] hover:bg-[#9278e3] text-white font-extrabold text-xs shadow-md transition-all cursor-pointer flex items-center justify-center gap-1 mt-1 text-white"
-                >
-                  <Plus className="w-3.5 h-3.5" /> Log Meal Entry
-                </button>
-              </form>
-
-              {/* Log List */}
-              <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1">
-                {meals.length === 0 ? (
-                  <div className="text-center py-8 text-[#a0a0b8] text-xs">No meals logged for today yet.</div>
-                ) : (
-                  meals.map(meal => (
-                    <div key={meal.id} className="flex items-center justify-between p-3 rounded-2xl bg-[#161624] border border-white/5 hover:border-white/10 transition-colors">
-                      <div className="text-left">
-                        <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full inline-block mb-1 text-white ${
-                          meal.type === 'Breakfast' ? 'bg-orange-400' :
-                          meal.type === 'Lunch' ? 'bg-blue-400' :
-                          meal.type === 'Dinner' ? 'bg-indigo-400' : 'bg-amber-400'
-                        }`}>
-                          {meal.type}
-                        </span>
-                        <h4 className="text-xs font-bold text-white line-clamp-1">{meal.name}</h4>
-                        <span className="text-[10px] text-[#a0a0b8]">
-                          {meal.protein}g Protein · {meal.carbs}g Carbs · {meal.fats}g Fats
-                        </span>
-                      </div>
-                      
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-black text-white">{meal.calories} <span className="text-[10px] font-medium text-[#a0a0b8]">kcal</span></span>
-                        <button
-                          onClick={() => handleDeleteMeal(meal.id)}
-                          className="p-1.5 rounded-lg hover:bg-red-500/10 text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))
-                )}
               </div>
+            )}
+          </section>
+
+          {/* Daily Target Settings */}
+          <section className="border border-border rounded-lg bg-surface p-4 space-y-3">
+            <h2 className="text-sm font-semibold text-text-primary">Targets</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3">
+              <Input
+                id="target-cals"
+                label="Daily calories (kcal)"
+                type="number"
+                inputMode="numeric"
+                numeric
+                min="1200"
+                max="5000"
+                step="50"
+                value={calorieTarget}
+                onChange={(e) => setCalorieTarget(parseInt(e.target.value, 10) || 2000)}
+              />
+              <Select
+                id="diet-style"
+                label="Diet style"
+                value={dietType}
+                onChange={(e) => setDietType(e.target.value)}
+              >
+                <option value="Standard">Standard</option>
+                <option value="Vegetarian">Vegetarian</option>
+                <option value="Vegan">Vegan</option>
+                <option value="Keto">Ketogenic</option>
+                <option value="Mediterranean">Mediterranean</option>
+                <option value="Paleo">Paleo</option>
+              </Select>
+              <Select
+                id="macro-focus"
+                label="Macro split"
+                value={macroFocus}
+                onChange={(e) => setMacroFocus(e.target.value)}
+              >
+                <option value="Balanced">Balanced (30/45/25)</option>
+                <option value="HighProtein">High protein (40/35/25)</option>
+                <option value="Keto">Keto (25/5/70)</option>
+                <option value="LowFat">Low fat (25/60/15)</option>
+              </Select>
             </div>
-
-            {/* AI Meal Generator Control Panel */}
-            <div className="bg-[#12121a] rounded-[2rem] p-5 shadow-sm border border-white/10 flex flex-col justify-between min-h-[460px] text-white">
-              <div className="space-y-4">
-                <h3 className="font-heading font-extrabold text-sm text-[#ededed] flex items-center gap-2">
-                  <Sparkles className="w-4.5 h-4.5 text-accent-purple" />
-                  Gemini AI Meal Planner
-                </h3>
-                
-                <p className="text-xs text-[#a0a0b8] leading-relaxed">
-                  Generate a complete, custom culinary day planner matching your calories, macros, and diet styles instantly using Google Gemini.
-                </p>
-
-                <div className="rounded-2xl bg-accent-indigo/5 border border-accent-indigo/20 p-4 text-left text-xs text-indigo-200 space-y-2 mt-2">
-                  <div className="font-bold flex items-center gap-1 text-accent-indigo">
-                    <span>🥗 Selected Plan Profile:</span>
-                  </div>
-                  <div>Calories: <strong className="text-white">{calorieTarget} kcal</strong></div>
-                  <div>Dietary Preference: <strong className="text-white">{dietType}</strong></div>
-                  <div>Nutrition Goal: <strong className="text-white">{macroFocus}</strong></div>
-                </div>
-              </div>
-
-              <button
+            <div className="flex gap-2 pt-1">
+              <Button variant="secondary" size="md" onClick={handleSaveSettings} className="flex-1">
+                Save targets
+              </Button>
+              <Button
+                variant="secondary"
+                size="md"
                 onClick={handleGenerateMealPlan}
                 disabled={aiLoading}
-                className="w-full py-3 rounded-2xl bg-gradient-to-r from-accent-indigo via-accent-purple to-accent-cyan text-white hover:opacity-90 font-extrabold text-xs shadow-md shadow-accent-purple/20 transition-all flex items-center justify-center gap-2 cursor-pointer mt-4"
+                className="flex-1"
               >
-                {aiLoading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" /> Generating Plan...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-4 h-4 fill-white" /> Generate Custom AI Meal Plan
-                  </>
-                )}
-              </button>
+                {aiLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+                {aiLoading ? 'Generating...' : 'Suggest plan'}
+              </Button>
+            </div>
+          </section>
+        </div>
+
+        {/* Right: Grouped Meal Log */}
+        <div className="lg:col-span-7 space-y-4">
+          <section className="border border-border rounded-lg bg-surface overflow-hidden">
+            <div className="px-4 py-3 border-b border-border flex items-center justify-between gap-3">
+              <h2 className="text-sm font-semibold text-text-primary">Today&apos;s log</h2>
+              <div className="relative w-48">
+                <Search className="w-3.5 h-3.5 text-text-muted absolute left-2.5 top-1/2 -translate-y-1/2" strokeWidth={1.75} />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Filter items..."
+                  className="w-full h-8 pl-8 pr-2.5 text-xs bg-background border border-border rounded-md text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent"
+                />
+              </div>
             </div>
 
-          </div>
-
-          {/* AI Generated Output Screen */}
-          {aiMealPlan && (
-            <div className="bg-[#12121a] rounded-[2.2rem] p-6 shadow-sm border border-white/10 text-left animate-slide-up space-y-4 text-white">
-              <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                <h3 className="font-heading font-extrabold text-md text-[#ededed] flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-accent-purple" />
-                  Your AI Recommended Meal Routine
-                </h3>
-                <button
-                  onClick={() => setAiMealPlan(null)}
-                  className="text-xs font-bold text-[#a0a0b8] hover:text-accent-rose transition-colors cursor-pointer"
-                >
-                  Clear Plan
-                </button>
+            {meals.length === 0 ? (
+              <div className="p-6">
+                <EmptyState
+                  title="No meals logged today"
+                  description="Use the form on the left to log calories and macros."
+                />
               </div>
+            ) : (
+              <div className="divide-y divide-border">
+                {MEAL_GROUPS.map((group) => {
+                  const groupMeals = filteredMeals.filter((m) => m.type === group);
+                  if (groupMeals.length === 0) return null;
+                  const groupCals = groupMeals.reduce((s, m) => s + m.calories, 0);
 
-              <div className="text-xs text-[#ededed] leading-relaxed space-y-4 overflow-y-auto max-h-[400px] pr-2 whitespace-pre-wrap font-medium">
-                {aiMealPlan}
+                  return (
+                    <div key={group}>
+                      <div className="px-4 py-2 bg-surface-subtle flex items-center justify-between text-xs font-medium text-text-secondary">
+                        <span>{group === 'Snack' ? 'Snacks' : group}</span>
+                        <span className="tabular-nums">{groupCals} kcal</span>
+                      </div>
+                      <ul className="divide-y divide-border">
+                        {groupMeals.map((meal) => (
+                          <li
+                            key={meal.id}
+                            className="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-surface-subtle/50 transition-colors duration-100"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium text-text-primary truncate">{meal.name}</p>
+                              <p className="text-xs text-text-muted tabular-nums">
+                                P {meal.protein}g · C {meal.carbs}g · F {meal.fats}g
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-3 shrink-0">
+                              <span className="text-sm font-medium text-text-primary tabular-nums">
+                                {meal.calories} kcal
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteMeal(meal.id)}
+                                aria-label={`Delete ${meal.name}`}
+                                className="p-1.5 rounded-md text-text-muted hover:text-danger hover:bg-danger-subtle transition-colors duration-150 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                              </button>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
               </div>
+            )}
+          </section>
+
+          {aiError && (
+            <div className="border border-danger/30 bg-danger-subtle rounded-lg p-3 flex items-center justify-between gap-3 text-xs text-danger">
+              <span>{aiError}</span>
+              <Button variant="secondary" size="sm" onClick={handleGenerateMealPlan}>
+                <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
+                Retry
+              </Button>
             </div>
           )}
 
+          {aiMealPlan && (
+            <section className="border border-border rounded-lg bg-surface p-4 space-y-3">
+              <div className="flex items-center justify-between pb-2 border-b border-border">
+                <h3 className="text-sm font-semibold text-text-primary">Suggested meal plan</h3>
+                <Button variant="ghost" size="sm" onClick={() => setAiMealPlan(null)}>
+                  Clear
+                </Button>
+              </div>
+              <div className="text-xs text-text-secondary leading-relaxed whitespace-pre-wrap max-h-80 overflow-y-auto">
+                {aiMealPlan}
+              </div>
+            </section>
+          )}
         </div>
-
       </div>
-      
     </div>
   );
 }

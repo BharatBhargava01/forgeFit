@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { Calendar, Save, RotateCcw, ChevronDown, ChevronUp, Dumbbell, Trash2, X, GripVertical, Plus, Search, Check, Play } from 'lucide-react';
+import { Calendar, Check, Save, Play, Dumbbell, Plus, Trash2, GripVertical, Search, X, RotateCcw, ChevronDown, ChevronUp } from 'lucide-react';
+import { Button, Select, Badge, EmptyState, Skeleton } from '@/components/ui';
+import { MUSCLE_GROUPS, EQUIPMENT, filterExercises, EXERCISES, SPLIT_TYPES } from '@/lib/data';
+import ExerciseName from '@/components/ExerciseName';
 import { getSplitOptions, generateRoutine } from '@/lib/routine';
 import { saveRoutine } from '@/lib/storage';
-import { getAllExercises, MUSCLE_GROUPS } from '@/lib/data';
+import { getAllExercises } from '@/lib/data';
 
 const mapSplitToKey = (splitName) => {
   if (!splitName) return 'push-pull-legs';
@@ -501,7 +504,7 @@ export default function RoutinesTab({ showToast, prefilledRoutine, clearPrefill,
 
       {/* AI Recommendation Notice */}
       {user?.profile?.ai_program_summary && (
-        <div className="mb-6 p-4 rounded-xl border border-accent-purple/20 bg-accent-purple/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-fade-in text-white shadow-lg">
+        <div className="mb-6 p-4 rounded-xl border border-accent-purple/20 bg-accent-purple/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-fade-in text-white ">
           <div className="flex items-center gap-3">
             <span className="text-xl shrink-0">👑</span>
             <div className="text-xs sm:text-sm">
@@ -525,244 +528,132 @@ export default function RoutinesTab({ showToast, prefilledRoutine, clearPrefill,
       )}
 
       {/* Control Panel */}
-      <div className="glass-card rounded-2xl p-6 mb-8 shadow-xl">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
-          {/* Goal Select */}
-          <div className="space-y-2">
-            <label className="text-sm font-semibold text-text-secondary" htmlFor="routine-goal">
-              🎯 Training Goal
-            </label>
-            <select
-              id="routine-goal"
-              value={goal}
-              onChange={(e) => setGoal(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-accent-purple transition-colors cursor-pointer"
-            >
-              <option value="hypertrophy" className="bg-[#12121a] text-white">Hypertrophy (Muscle Growth)</option>
-              <option value="strength" className="bg-[#12121a] text-white">Strength (Max Power)</option>
-              <option value="endurance" className="bg-[#12121a] text-white">Endurance (Stamina)</option>
-              <option value="fat-loss" className="bg-[#12121a] text-white">Fat Loss (Definition)</option>
-              <option value="powerlifting" className="bg-[#12121a] text-white">Powerlifting (Max Strength)</option>
-              <option value="cardio-conditioning" className="bg-[#12121a] text-white">Cardio / Conditioning</option>
-              <option value="mobility-flexibility" className="bg-[#12121a] text-white">Mobility / Flexibility</option>
-            </select>
-          </div>
-
-          {/* Split Type Select */}
-          <div className="space-y-2">
-            <label className="text-sm font-semibold text-text-secondary" htmlFor="routine-split">
-              📋 Split Type
-            </label>
-            <select
-              id="routine-split"
-              value={splitType}
-              onChange={(e) => handleSplitChange(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-accent-purple transition-colors cursor-pointer"
-            >
-              {splitList.map(s => (
-                <option key={s.key} value={s.key} className="bg-[#12121a] text-white">{s.name}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* Days Per Week Select */}
-          <div className="space-y-2">
-            <label className="text-sm font-semibold text-text-secondary" htmlFor="routine-days">
-              📅 Days Per Week
-            </label>
-            <select
-              id="routine-days"
-              value={daysPerWeek}
-              onChange={(e) => setDaysPerWeek(parseInt(e.target.value))}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#12121a] border border-white/10 text-white focus:outline-none focus:border-accent-purple transition-colors cursor-pointer"
-            >
-              {[1, 2, 3, 4, 5, 6, 7].map(d => (
-                <option key={d} value={d} className="bg-[#12121a] text-white">{d} {d === 1 ? 'Day' : 'Days'}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* AI Toggle */}
-        <div className="flex items-center justify-between py-4 mt-6 border-t border-white/5">
-          <div className="flex flex-col gap-0.5">
-            <span className="text-sm font-bold text-white flex items-center gap-2">
-              Use AI Generator 🧠
-              <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-accent-purple/10 text-accent-purple border border-accent-purple/20 tracking-wider">
-                Gemini AI
-              </span>
-            </span>
-            <span className="text-xs text-text-secondary">Generates a custom weekly routine with Gemini</span>
-          </div>
-          <label className="relative inline-flex items-center cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={useAI}
-              onChange={(e) => setUseAI(e.target.checked)}
-              className="sr-only peer"
-            />
-            <div className="w-11 h-6 bg-white/5 border border-white/10 peer-focus:outline-none rounded-full peer peer-checked:bg-gradient-to-r peer-checked:from-accent-indigo peer-checked:to-accent-purple peer-checked:border-transparent transition-all duration-300 relative after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:shadow-sm after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
-          </label>
-        </div>
-
-        {/* Build Action */}
-        <div className="mt-4 flex justify-end">
-          <button
-            onClick={handleBuild}
-            className="w-full md:w-auto px-8 py-3 rounded-xl bg-gradient-to-r from-accent-indigo to-accent-purple hover:opacity-90 font-bold text-white shadow-lg shadow-accent-purple/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+      <div className="border border-border rounded-lg bg-surface p-5 mb-6 space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Select
+            id="routine-goal"
+            label="Goal"
+            value={goal}
+            onChange={(e) => setGoal(e.target.value)}
           >
-            <Calendar className="w-5 h-5" />
-            Build My Routine
-          </button>
+            <option value="hypertrophy">Hypertrophy</option>
+            <option value="strength">Strength</option>
+            <option value="endurance">Endurance</option>
+            <option value="fat-loss">Fat loss</option>
+            <option value="powerlifting">Powerlifting</option>
+            <option value="cardio-conditioning">Conditioning</option>
+            <option value="mobility-flexibility">Mobility</option>
+          </Select>
+
+          <Select
+            id="routine-split"
+            label="Split"
+            value={splitType}
+            onChange={(e) => handleSplitChange(e.target.value)}
+          >
+            {splitList.map((s) => (
+              <option key={s.key} value={s.key}>{s.name}</option>
+            ))}
+          </Select>
+
+          <Select
+            id="routine-days"
+            label="Days per week"
+            value={daysPerWeek}
+            onChange={(e) => setDaysPerWeek(parseInt(e.target.value, 10))}
+          >
+            {[1, 2, 3, 4, 5, 6, 7].map((d) => (
+              <option key={d} value={d}>{d} {d === 1 ? 'day' : 'days'}</option>
+            ))}
+          </Select>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-border">
+          <div className="flex items-center justify-between sm:justify-start gap-4">
+            <div>
+              <span className="text-sm font-medium text-text-primary block">Use AI planner</span>
+              <span className="text-xs text-text-muted">Generates a custom weekly routine via Gemini</span>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={useAI}
+                onChange={(e) => setUseAI(e.target.checked)}
+                className="sr-only peer"
+              />
+              <div className="w-10 h-5 bg-surface-subtle border border-border rounded-full peer peer-checked:bg-accent peer-checked:border-accent transition-colors duration-150 relative after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-transform peer-checked:after:translate-x-5" />
+            </label>
+          </div>
+
+          <Button variant="primary" size="lg" onClick={handleBuild} disabled={loading}>
+            <Calendar className="w-4 h-4" strokeWidth={1.75} />
+            {loading ? 'Building routine...' : 'Build routine'}
+          </Button>
         </div>
       </div>
 
       {/* Routine Presentation */}
       <div className="w-full">
         {loading && agentProgress ? (
-          /* Multi-Agent Live Stepper Loading State */
-          <div className="glass-card rounded-2xl p-6 space-y-6 bg-[#0c0c12] shadow-xl border border-accent-purple/20 animate-slide-up text-white">
-            <div className="text-center pb-4 border-b border-white/5">
-              <div className="inline-flex p-3 rounded-full bg-accent-purple/10 border border-accent-purple/20 mb-3 text-accent-purple animate-pulse">
-                <Dumbbell className="w-8 h-8" />
-              </div>
-              <h4 className="font-heading font-extrabold text-xl text-white">Running Multi-Agent AI Routine Pipeline</h4>
-              <p className="text-xs text-text-secondary mt-1">Four collaborative agents are creating and auditing your weekly workout program.</p>
+          <div className="border border-border rounded-lg bg-surface p-5 space-y-4">
+            <div>
+              <h3 className="text-sm font-semibold text-text-primary">Generating routine</h3>
+              <p className="text-xs text-text-muted mt-0.5">{agentProgress.currentMessage}</p>
             </div>
-
-            {/* Stepper */}
-            <div className="space-y-6 py-2 text-left max-w-md mx-auto">
-              {/* Step 1: Planner */}
-              <div className="flex items-start gap-4">
-                <div className="flex flex-col items-center">
-                  <div className={`w-8 h-8 rounded-full border flex items-center justify-center font-bold text-xs transition-all duration-300 ${
-                    agentProgress.planner === 'done' ? 'bg-accent-emerald border-accent-emerald text-black' :
-                    agentProgress.planner === 'running' ? 'bg-accent-purple border-accent-purple text-white animate-pulse' :
-                    'bg-white/5 border-white/10 text-text-muted'
-                  }`}>
-                    {agentProgress.planner === 'done' ? <Check className="w-4 h-4 text-black stroke-[3px]" /> : '1'}
+            <div className="space-y-2 text-xs">
+              {[
+                { key: 'planner', label: '1. Weekly split' },
+                { key: 'selector', label: '2. Exercise selection' },
+                { key: 'optimizer', label: '3. Volume & rest' },
+                { key: 'reviewer', label: '4. Safety review' },
+              ].map((step) => {
+                const st = agentProgress[step.key];
+                return (
+                  <div key={step.key} className="flex items-center justify-between py-1.5 border-b border-border last:border-b-0">
+                    <span className={st === 'done' ? 'text-text-primary font-medium' : 'text-text-muted'}>
+                      {step.label}
+                    </span>
+                    <Badge tone={st === 'done' ? 'success' : st === 'running' ? 'accent' : 'neutral'}>
+                      {st === 'done' ? 'Done' : st === 'running' ? 'Running' : 'Pending'}
+                    </Badge>
                   </div>
-                  <div className="w-0.5 h-10 bg-white/10 my-1"></div>
-                </div>
-                <div>
-                  <h5 className={`font-bold text-sm ${agentProgress.planner === 'running' ? 'text-accent-purple' : agentProgress.planner === 'done' ? 'text-white' : 'text-text-muted'}`}>
-                    Agent 1: Week Strategist (Planner)
-                  </h5>
-                  <p className="text-xs text-text-secondary mt-0.5">Designs split structures, training schedules, and recovery distribution.</p>
-                </div>
-              </div>
-
-              {/* Step 2: Selector */}
-              <div className="flex items-start gap-4">
-                <div className="flex flex-col items-center">
-                  <div className={`w-8 h-8 rounded-full border flex items-center justify-center font-bold text-xs transition-all duration-300 ${
-                    agentProgress.selector === 'done' ? 'bg-accent-emerald border-accent-emerald text-black' :
-                    agentProgress.selector === 'running' ? 'bg-accent-purple border-accent-purple text-white animate-pulse' :
-                    'bg-white/5 border-white/10 text-text-muted'
-                  }`}>
-                    {agentProgress.selector === 'done' ? <Check className="w-4 h-4 text-black stroke-[3px]" /> : '2'}
-                  </div>
-                  <div className="w-0.5 h-10 bg-white/10 my-1"></div>
-                </div>
-                <div>
-                  <h5 className={`font-bold text-sm ${agentProgress.selector === 'running' ? 'text-accent-purple' : agentProgress.selector === 'done' ? 'text-white' : 'text-text-muted'}`}>
-                    Agent 2: Exercise Selector
-                  </h5>
-                  <p className="text-xs text-text-secondary mt-0.5">Queries and grounds exercise sets from target muscles database.</p>
-                </div>
-              </div>
-
-              {/* Step 3: Optimizer */}
-              <div className="flex items-start gap-4">
-                <div className="flex flex-col items-center">
-                  <div className={`w-8 h-8 rounded-full border flex items-center justify-center font-bold text-xs transition-all duration-300 ${
-                    agentProgress.optimizer === 'done' ? 'bg-accent-emerald border-accent-emerald text-black' :
-                    agentProgress.optimizer === 'running' ? 'bg-accent-purple border-accent-purple text-white animate-pulse' :
-                    'bg-white/5 border-white/10 text-text-muted'
-                  }`}>
-                    {agentProgress.optimizer === 'done' ? <Check className="w-4 h-4 text-black stroke-[3px]" /> : '3'}
-                  </div>
-                  <div className="w-0.5 h-10 bg-white/10 my-1"></div>
-                </div>
-                <div>
-                  <h5 className={`font-bold text-sm ${agentProgress.optimizer === 'running' ? 'text-accent-purple' : agentProgress.optimizer === 'done' ? 'text-white' : 'text-text-muted'}`}>
-                    Agent 3: Intensity & Recovery Optimizer
-                  </h5>
-                  <p className="text-xs text-text-secondary mt-0.5">Calculates training volume, sets, reps, and custom coaching tips.</p>
-                </div>
-              </div>
-
-              {/* Step 4: Reviewer */}
-              <div className="flex items-start gap-4">
-                <div className="flex flex-col items-center">
-                  <div className={`w-8 h-8 rounded-full border flex items-center justify-center font-bold text-xs transition-all duration-300 ${
-                    agentProgress.reviewer === 'done' ? 'bg-accent-emerald border-accent-emerald text-black' :
-                    agentProgress.reviewer === 'running' ? 'bg-accent-purple border-accent-purple text-white animate-pulse' :
-                    'bg-white/5 border-white/10 text-text-muted'
-                  }`}>
-                    {agentProgress.reviewer === 'done' ? <Check className="w-4 h-4 text-black stroke-[3px]" /> : '4'}
-                  </div>
-                </div>
-                <div>
-                  <h5 className={`font-bold text-sm ${agentProgress.reviewer === 'running' ? 'text-accent-purple' : agentProgress.reviewer === 'done' ? 'text-white' : 'text-text-muted'}`}>
-                    Agent 4: Safety Auditor (Reviewer)
-                  </h5>
-                  <p className="text-xs text-text-secondary mt-0.5">Cross-checks joint injury boundaries and flags safety alerts.</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Status Message */}
-            <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 text-center text-xs text-text-secondary font-medium">
-              <span className="text-accent-purple font-bold">Status:</span> {agentProgress.currentMessage}
+                );
+              })}
             </div>
           </div>
         ) : loading ? (
-          /* Skeleton Loading State */
-          <div className="glass-card rounded-2xl p-6 space-y-6 shadow-xl animate-pulse">
-            <div className="flex justify-between items-center pb-4 border-b border-white/5">
-              <div className="h-6 w-48 bg-white/10 rounded"></div>
-              <div className="h-8 w-32 bg-white/10 rounded-lg"></div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-7 gap-4">
-              {[1, 2, 3, 4, 5, 6, 7].map(idx => (
-                <div key={idx} className="h-28 w-full bg-white/5 rounded-xl border border-white/5"></div>
+          <div className="border border-border rounded-lg bg-surface p-5 space-y-3">
+            <Skeleton className="h-5 w-48" />
+            <div className="grid grid-cols-1 md:grid-cols-7 gap-3">
+              {[1, 2, 3, 4, 5, 6, 7].map((idx) => (
+                <Skeleton key={idx} className="h-24 w-full" />
               ))}
             </div>
           </div>
         ) : routineResult ? (
-          /* Generated Routine Result */
-          <div className="space-y-6 animate-fade-in">
-            {/* Header banner */}
-            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 pb-4 border-b border-white/5">
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-3 border-b border-border">
               <div>
-                <h3 className="font-heading font-extrabold text-2xl text-white">
-                  {routineResult.splitName} Split
+                <h3 className="text-base font-semibold text-text-primary">
+                  {routineResult.splitName}
                 </h3>
-                <p className="text-text-secondary text-sm mt-1">
-                  Goal: <span className="text-white font-semibold capitalize">{routineResult.goal}</span> · {routineResult.daysPerWeek} training days
+                <p className="text-xs text-text-muted tabular-nums capitalize">
+                  {routineResult.goal} · {routineResult.daysPerWeek} training days
                 </p>
               </div>
               <div className="flex gap-2">
-                <button
-                  onClick={handleSave}
-                  className="px-4 py-2 rounded-lg bg-gradient-to-r from-accent-indigo to-accent-purple text-white text-sm font-bold shadow-md hover:opacity-90 flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Save className="w-4 h-4" />
-                  Save Routine
-                </button>
-                <button
-                  onClick={handleBuild}
-                  className="px-3 py-2 rounded-lg bg-white/5 border border-white/15 hover:bg-white/10 text-[#ededed] text-sm font-semibold flex items-center gap-1.5 cursor-pointer"
-                >
-                  <RotateCcw className="w-4 h-4" />
+                <Button variant="secondary" size="sm" onClick={handleBuild}>
+                  <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
                   Regenerate
-                </button>
+                </Button>
+                <Button variant="primary" size="sm" onClick={handleSave}>
+                  <Save className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  Save routine
+                </Button>
               </div>
             </div>
 
-            {/* Grid Calendar Layout */}
-            <div className="grid grid-cols-1 md:grid-cols-7 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-7 gap-3">
               {routineResult.week.map((day) => {
                 const isExpanded = !!expandedDays[day.dayIndex];
                 if (day.isRest) {
@@ -773,18 +664,12 @@ export default function RoutinesTab({ showToast, prefilledRoutine, clearPrefill,
                       onDragStart={(e) => handleDayDragStart(e, day.dayIndex)}
                       onDragOver={(e) => handleDayDragOver(e, day.dayIndex)}
                       onDrop={(e) => handleDayDrop(e, day.dayIndex)}
-                      className={`glass-card rounded-xl p-4 flex flex-col items-center justify-center text-center transition-all duration-300 border bg-white/1 min-h-[140px] cursor-move relative ${
-                        draggedDayIndex === day.dayIndex
-                          ? 'opacity-30 border-dashed border-accent-purple bg-accent-purple/5'
-                          : 'border-white/5 opacity-40 hover:opacity-60'
+                      className={`border border-border rounded-lg p-3 flex flex-col items-center justify-center text-center bg-surface-subtle min-h-[110px] cursor-move relative ${
+                        draggedDayIndex === day.dayIndex ? 'opacity-40 border-dashed border-accent' : ''
                       }`}
                     >
-                      <div className="absolute top-2 right-2">
-                        <GripVertical className="w-3.5 h-3.5 text-text-muted hover:text-white transition-colors cursor-grab active:cursor-grabbing" />
-                      </div>
-                      <span className="text-2xl mb-1">😴</span>
-                      <span className="text-xs text-text-muted font-bold tracking-wider uppercase mb-1">{day.dayName}</span>
-                      <span className="text-sm font-semibold text-text-secondary">Rest Day</span>
+                      <span className="text-[11px] text-text-muted font-medium uppercase">{day.dayName}</span>
+                      <span className="text-xs font-medium text-text-secondary mt-1">Rest</span>
                     </div>
                   );
                 }
@@ -802,44 +687,37 @@ export default function RoutinesTab({ showToast, prefilledRoutine, clearPrefill,
                     }}
                     onDragOver={(e) => handleDayDragOver(e, day.dayIndex)}
                     onDrop={(e) => handleDayDrop(e, day.dayIndex)}
-                    className={`glass-card rounded-xl border transition-all duration-300 md:col-span-1 ${
-                      isExpanded ? 'md:col-span-7 md:scale-[1.01]' : ''
+                    className={`border border-border rounded-lg bg-surface overflow-hidden md:col-span-1 ${
+                      isExpanded ? 'md:col-span-7' : ''
                     } cursor-move ${
-                      draggedDayIndex === day.dayIndex
-                        ? 'opacity-40 border-dashed border-accent-purple bg-accent-purple/5'
-                        : 'border-white/10'
-                    } bg-white/3 overflow-hidden`}
+                      draggedDayIndex === day.dayIndex ? 'opacity-40 border-dashed border-accent' : ''
+                    }`}
                   >
-                    {/* Day Header Trigger */}
                     <div
                       onClick={() => toggleDayExpanded(day.dayIndex)}
-                      className="p-4 flex items-center justify-between cursor-pointer select-none hover:bg-white/5 transition-colors"
+                      className="p-3 flex items-center justify-between cursor-pointer select-none hover:bg-surface-subtle transition-colors"
                     >
-                      <div className="flex items-center gap-2">
-                        <GripVertical className="w-4 h-4 text-text-muted hover:text-white transition-colors cursor-grab active:cursor-grabbing shrink-0" />
-                        <div className="flex flex-col">
-                          <span className="text-xs text-text-muted font-bold tracking-wider uppercase">{day.dayName}</span>
-                          <span className="text-sm font-extrabold text-white mt-1">{day.label}</span>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <GripVertical className="w-3.5 h-3.5 text-text-muted shrink-0" strokeWidth={1.75} />
+                        <div className="min-w-0">
+                          <span className="text-[11px] text-text-muted font-medium uppercase block">{day.dayName}</span>
+                          <span className="text-xs font-semibold text-text-primary truncate block">{day.label}</span>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1.5 text-text-secondary">
-                        <span className="text-[10px] bg-white/5 px-2 py-0.5 rounded border border-white/5 text-text-muted">
-                          {day.exercises?.length || 0} ex
-                        </span>
-                        {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                      <div className="flex items-center gap-1.5 text-text-muted shrink-0">
+                        <span className="text-[11px] tabular-nums">{day.exercises?.length || 0}</span>
+                        {isExpanded ? <ChevronUp className="w-3.5 h-3.5" strokeWidth={1.75} /> : <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.75} />}
                       </div>
                     </div>
 
-                    {/* Day Exercises List */}
                     {isExpanded && (
-                      <div className="p-4 border-t border-white/5 bg-black/20 space-y-3 animate-fade-in no-drag">
-                        <div className="flex flex-wrap gap-2 mb-2">
-                          {day.muscles.map(m => (
-                            <span key={m} className="px-2 py-0.5 rounded text-[10px] font-semibold bg-accent-purple/10 text-accent-purple border border-accent-purple/20">
-                              {m}
-                            </span>
+                      <div className="p-4 border-t border-border bg-background space-y-3 no-drag">
+                        <div className="flex flex-wrap gap-1.5">
+                          {day.muscles.map((m) => (
+                            <Badge key={m} tone="neutral">{m}</Badge>
                           ))}
                         </div>
+
                         <div
                           onDragOver={handleExDragOver}
                           onDrop={(e) => {
@@ -847,7 +725,7 @@ export default function RoutinesTab({ showToast, prefilledRoutine, clearPrefill,
                               handleExDrop(e, day.dayIndex, day.exercises?.length || 0);
                             }
                           }}
-                          className="space-y-2 min-h-[30px]"
+                          className="divide-y divide-border border border-border rounded-md bg-surface"
                         >
                           {day.exercises?.map((ex, exIdx) => (
                             <div
@@ -863,109 +741,89 @@ export default function RoutinesTab({ showToast, prefilledRoutine, clearPrefill,
                               onDragOver={handleExDragOver}
                               onDrop={(e) => handleExDrop(e, day.dayIndex, exIdx)}
                               onDragEnd={handleExDragEnd}
-                              className={`flex flex-col sm:flex-row justify-between sm:items-center py-2.5 px-3 rounded-lg bg-white/2 border text-xs text-text-secondary gap-3 transition-all cursor-move ${
-                                draggedExDayIndex === day.dayIndex && draggedExIndex === exIdx
-                                  ? 'opacity-40 border-dashed border-accent-purple bg-accent-purple/5'
-                                  : 'border-white/5 hover:border-white/10'
+                              className={`flex flex-col sm:flex-row justify-between sm:items-center py-2 px-3 text-xs gap-2 cursor-move ${
+                                draggedExDayIndex === day.dayIndex && draggedExIndex === exIdx ? 'opacity-40' : ''
                               }`}
                             >
                               <div className="flex items-center gap-2 min-w-0 flex-1">
-                                <GripVertical className="w-3.5 h-3.5 text-text-muted hover:text-white transition-colors cursor-grab active:cursor-grabbing shrink-0" />
-                                <Dumbbell className="w-3.5 h-3.5 text-accent-indigo shrink-0" />
-                                <span className="font-bold text-white text-left truncate">{ex.name}</span>
+                                <GripVertical className="w-3.5 h-3.5 text-text-muted shrink-0" strokeWidth={1.75} />
+                                <ExerciseName exercise={ex} className="font-medium text-text-primary truncate" />
                               </div>
-                              
-                              <div className="flex items-center gap-3 w-full sm:w-auto justify-end shrink-0">
-                                {/* Inputs for sets, reps, rest */}
-                                <div className="flex gap-2 items-center">
-                                  <div className="flex items-center gap-0.5">
-                                    <input
-                                      type="number"
-                                      min="1"
-                                      value={ex.sets}
-                                      onChange={(e) => handleUpdateRoutineExerciseField(day.dayIndex, exIdx, 'sets', parseInt(e.target.value) || 1)}
-                                      className="w-8 text-center bg-black/40 border border-white/10 rounded py-0.5 text-[11px] text-white font-bold"
-                                      title="Sets"
-                                    />
-                                    <span className="text-[9px] text-text-muted">s</span>
-                                  </div>
 
-                                  <div className="flex items-center gap-0.5 border-l border-white/5 pl-2">
-                                    <input
-                                      type="number"
-                                      min="1"
-                                      value={ex.reps}
-                                      onChange={(e) => handleUpdateRoutineExerciseField(day.dayIndex, exIdx, 'reps', parseInt(e.target.value) || 1)}
-                                      className="w-8 text-center bg-black/40 border border-white/10 rounded py-0.5 text-[11px] text-white font-bold"
-                                      title="Reps"
-                                    />
-                                    <span className="text-[9px] text-text-muted">r</span>
-                                  </div>
+                              <div className="flex items-center gap-2 shrink-0 tabular-nums">
+                                <input
+                                  type="number"
+                                  inputMode="numeric"
+                                  min="1"
+                                  value={ex.sets}
+                                  onChange={(e) => handleUpdateRoutineExerciseField(day.dayIndex, exIdx, 'sets', parseInt(e.target.value, 10) || 1)}
+                                  className="w-11 h-8 text-center bg-background border border-border rounded-md text-xs text-text-primary focus:outline-none focus:border-accent"
+                                  title="Sets"
+                                />
+                                <span className="text-text-muted">×</span>
+                                <input
+                                  type="number"
+                                  inputMode="numeric"
+                                  min="1"
+                                  value={ex.reps}
+                                  onChange={(e) => handleUpdateRoutineExerciseField(day.dayIndex, exIdx, 'reps', parseInt(e.target.value, 10) || 1)}
+                                  className="w-11 h-8 text-center bg-background border border-border rounded-md text-xs text-text-primary focus:outline-none focus:border-accent"
+                                  title="Reps"
+                                />
+                                <input
+                                  type="number"
+                                  inputMode="numeric"
+                                  min="10"
+                                  step="5"
+                                  value={ex.rest}
+                                  onChange={(e) => handleUpdateRoutineExerciseField(day.dayIndex, exIdx, 'rest', parseInt(e.target.value, 10) || 30)}
+                                  className="w-14 h-8 text-center bg-background border border-border rounded-md text-xs text-text-primary focus:outline-none focus:border-accent"
+                                  title="Rest (seconds)"
+                                />
+                                <span className="text-[11px] text-text-muted">s</span>
 
-                                  <div className="flex items-center gap-0.5 border-l border-white/5 pl-2">
-                                    <input
-                                      type="number"
-                                      min="10"
-                                      step="5"
-                                      value={ex.rest}
-                                      onChange={(e) => handleUpdateRoutineExerciseField(day.dayIndex, exIdx, 'rest', parseInt(e.target.value) || 30)}
-                                      className="w-10 text-center bg-black/40 border border-white/10 rounded py-0.5 text-[11px] text-white font-bold"
-                                      title="Rest (seconds)"
-                                    />
-                                    <span className="text-[9px] text-text-muted">s</span>
-                                  </div>
-                                </div>
-
-                                {/* Swap and delete buttons */}
-                                <div className="flex items-center gap-1 border-l border-white/5 pl-2">
-                                  <button
-                                    onClick={() => { setSwapDayIndex(day.dayIndex); setSwapExIdx(exIdx); }}
-                                    className="p-1 rounded hover:bg-accent-indigo/10 text-text-secondary hover:text-accent-indigo cursor-pointer"
-                                    title="Swap Exercise"
-                                  >
-                                    <RotateCcw className="w-3 h-3" />
-                                  </button>
-                                  <button
-                                    onClick={() => handleDeleteRoutineExercise(day.dayIndex, exIdx)}
-                                    className="p-1 rounded hover:bg-accent-rose/10 text-text-secondary hover:text-accent-rose cursor-pointer"
-                                    title="Delete Exercise"
-                                  >
-                                    <Trash2 className="w-3 h-3" />
-                                  </button>
-                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => { setSwapDayIndex(day.dayIndex); setSwapExIdx(exIdx); }}
+                                  className="p-1.5 rounded-md text-text-muted hover:text-text-primary hover:bg-surface-subtle cursor-pointer"
+                                  title="Swap exercise"
+                                >
+                                  <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteRoutineExercise(day.dayIndex, exIdx)}
+                                  className="p-1.5 rounded-md text-text-muted hover:text-danger hover:bg-danger-subtle cursor-pointer"
+                                  title="Delete exercise"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                                </button>
                               </div>
                             </div>
                           ))}
                         </div>
 
-                        {/* Action Buttons Group */}
-                        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-white/5 mt-4">
-                          <button
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                          <Button
+                            variant="secondary"
+                            size="sm"
                             onClick={() => {
                               setAddExerciseDayIndex(day.dayIndex);
                               setAddSelectedIds([]);
                             }}
-                            className="w-full sm:w-auto px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-all hover:scale-[1.02]"
                           >
-                            <Plus className="w-4 h-4" />
-                            Add Exercise
-                          </button>
-                          
-                          <div className="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
-                            <button
-                              onClick={() => handleSendToGeneratorDay(day)}
-                              className="w-full sm:w-auto px-4 py-2 rounded-xl bg-accent-purple/10 border border-accent-purple/20 hover:bg-accent-purple/20 text-accent-purple text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-all hover:scale-[1.02]"
-                            >
-                              <Dumbbell className="w-4 h-4" />
-                              Tweak in Generator
-                            </button>
-                            <button
-                              onClick={() => handleStartWorkoutDay(day)}
-                              className="w-full sm:w-auto px-4 py-2 rounded-xl bg-accent-emerald/20 border border-accent-emerald/30 hover:bg-accent-emerald/30 text-accent-emerald text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all hover:scale-[1.02] shadow-lg shadow-accent-emerald/10"
-                            >
-                              <Play className="w-4 h-4 fill-accent-emerald" />
-                              Start Workout
-                            </button>
+                            <Plus className="w-3.5 h-3.5" strokeWidth={1.75} />
+                            Add exercise
+                          </Button>
+
+                          <div className="flex items-center gap-2">
+                            <Button variant="secondary" size="sm" onClick={() => handleSendToGeneratorDay(day)}>
+                              Edit in generator
+                            </Button>
+                            <Button variant="primary" size="sm" onClick={() => handleStartWorkoutDay(day)}>
+                              <Play className="w-3.5 h-3.5" strokeWidth={1.75} />
+                              Start day
+                            </Button>
                           </div>
                         </div>
                       </div>
@@ -974,32 +832,23 @@ export default function RoutinesTab({ showToast, prefilledRoutine, clearPrefill,
                 );
               })}
             </div>
-            
-            <p className="text-xs text-center text-text-muted mt-4">
-              💡 Tip: Click any active day card to expand and view its full workout plan.
-            </p>
           </div>
         ) : (
-          /* Empty State */
-          <div className="glass-card rounded-2xl p-12 text-center shadow-xl space-y-4 border border-white/5 animate-fade-in">
-            <div className="w-16 h-16 rounded-2xl bg-accent-indigo/10 text-accent-indigo border border-accent-indigo/20 flex items-center justify-center text-3xl mx-auto shadow-inner">
-              📋
-            </div>
-            <h3 className="font-heading font-bold text-xl text-white">Ready to Build</h3>
-            <p className="text-text-secondary text-sm max-w-sm mx-auto">
-              Choose your goal and weekly layout above, then click Build My Routine to generate your weekly schedule.
-            </p>
-          </div>
+          <EmptyState
+            icon={Calendar}
+            title="No routine built"
+            description="Choose goal, split, and days per week above, then build your routine."
+          />
         )}
       </div>
 
       {/* ROUTINE SWAP ALTERNATIVES MODAL */}
       {mounted && swapDayIndex !== null && swapExIdx !== null && createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-fade-in">
-          <div className="w-full max-w-lg glass-card border border-white/10 bg-[#12121a] rounded-2xl p-6 shadow-2xl space-y-4 animate-slide-up flex flex-col max-h-[85vh]">
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80  p-4 animate-fade-in">
+          <div className="w-full max-w-lg glass-card border border-border bg-surface rounded-lg p-6 space-y-4 animate-slide-up flex flex-col max-h-[85vh]">
             
             {/* Modal Header */}
-            <div className="flex justify-between items-center pb-2 border-b border-white/5">
+            <div className="flex justify-between items-center pb-2 border-b border-border">
               <div>
                 <h4 className="font-heading font-extrabold text-lg text-white">Swap Routine Exercise</h4>
                 <p className="text-xs text-text-secondary mt-0.5">
@@ -1020,7 +869,7 @@ export default function RoutinesTab({ showToast, prefilledRoutine, clearPrefill,
               placeholder="Search alternative exercises..."
               value={swapSearch}
               onChange={(e) => setSwapSearch(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-accent-purple transition-colors text-sm"
+              className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-border text-white focus:outline-none focus:border-accent-purple transition-colors text-sm"
             />
 
             {/* Alternatives List */}
@@ -1030,7 +879,7 @@ export default function RoutinesTab({ showToast, prefilledRoutine, clearPrefill,
                   <div
                     key={alt.id}
                     onClick={() => handleSwapRoutineExercise(swapDayIndex, swapExIdx, alt)}
-                    className="p-3 rounded-xl bg-white/2 border border-white/5 hover:border-white/15 hover:bg-white/5 transition-all cursor-pointer flex justify-between items-center gap-4 group text-left"
+                    className="p-3 rounded-xl bg-white/2 border border-border hover:border-border hover:bg-white/5 transition-all cursor-pointer flex justify-between items-center gap-4 group text-left"
                   >
                     <div>
                       <span className="font-bold text-white text-sm block group-hover:text-accent-cyan transition-colors">
@@ -1038,7 +887,7 @@ export default function RoutinesTab({ showToast, prefilledRoutine, clearPrefill,
                       </span>
                       <div className="flex flex-wrap gap-1 mt-1">
                         {alt.muscles.map(m => (
-                          <span key={m} className="px-1 py-0.2 rounded bg-white/5 text-[9px] text-text-secondary border border-white/5">
+                          <span key={m} className="px-1 py-0.2 rounded bg-white/5 text-[9px] text-text-secondary border border-border">
                             {m}
                           </span>
                         ))}
@@ -1063,11 +912,11 @@ export default function RoutinesTab({ showToast, prefilledRoutine, clearPrefill,
       )}
       {/* ADD EXERCISE TO ROUTINE DAY MODAL */}
       {mounted && addExerciseDayIndex !== null && createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-fade-in">
-          <div className="w-full max-w-2xl bg-bg-card border border-white/10 bg-gradient-to-b from-[#12121a] to-[#0a0a0f] rounded-2xl shadow-2xl flex flex-col max-h-[85vh] overflow-hidden animate-slide-up">
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80  p-4 animate-fade-in">
+          <div className="w-full max-w-2xl bg-bg-card border border-border bg-accent from-[#12121a] to-[#0a0a0f] rounded-lg flex flex-col max-h-[85vh] overflow-hidden animate-slide-up">
             
             {/* Modal Header */}
-            <div className="p-5 border-b border-white/5 flex justify-between items-center shrink-0">
+            <div className="p-5 border-b border-border flex justify-between items-center shrink-0">
               <div>
                 <h4 className="font-heading font-extrabold text-lg text-white">
                   Add Exercises to {routineResult?.week.find(d => d.dayIndex === addExerciseDayIndex)?.dayName} ({routineResult?.week.find(d => d.dayIndex === addExerciseDayIndex)?.label})
@@ -1076,14 +925,14 @@ export default function RoutinesTab({ showToast, prefilledRoutine, clearPrefill,
               </div>
               <button
                 onClick={() => { setAddExerciseDayIndex(null); setAddSearch(''); setAddSelectedIds([]); }}
-                className="p-1.5 rounded-lg hover:bg-white/5 text-text-secondary hover:text-white transition-colors cursor-pointer border border-white/5"
+                className="p-1.5 rounded-lg hover:bg-white/5 text-text-secondary hover:text-white transition-colors cursor-pointer border border-border"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Modal Search and Filters */}
-            <div className="p-4 bg-black/20 border-b border-white/5 space-y-3 shrink-0">
+            <div className="p-4 bg-black/20 border-b border-border space-y-3 shrink-0">
               <div className="relative">
                 <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
                   <Search className="w-4 h-4" />
@@ -1093,7 +942,7 @@ export default function RoutinesTab({ showToast, prefilledRoutine, clearPrefill,
                   value={addSearch}
                   onChange={(e) => setAddSearch(e.target.value)}
                   placeholder="Search exercises..."
-                  className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-accent-purple"
+                  className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white/5 border border-border text-xs text-white focus:outline-none focus:border-accent-purple"
                 />
               </div>
 
@@ -1108,7 +957,7 @@ export default function RoutinesTab({ showToast, prefilledRoutine, clearPrefill,
                       className={`px-3 py-1 rounded-full text-[10px] font-semibold transition-all shrink-0 cursor-pointer ${
                         active
                           ? 'bg-accent-purple/20 border-accent-purple text-white border'
-                          : 'bg-white/5 border-white/5 border text-text-secondary hover:text-white'
+                          : 'bg-white/5 border-border border text-text-secondary hover:text-white'
                       }`}
                     >
                       {muscle}
@@ -1130,14 +979,14 @@ export default function RoutinesTab({ showToast, prefilledRoutine, clearPrefill,
                       className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-4 ${
                         selected
                           ? 'bg-accent-indigo/10 border-accent-indigo'
-                          : 'bg-white/2 border-white/5 hover:border-white/10'
+                          : 'bg-white/2 border-border hover:border-border'
                       }`}
                     >
                       <div className="space-y-1 text-left">
                         <span className="font-bold text-white text-sm block">{ex.name}</span>
                         <div className="flex flex-wrap gap-1">
                           {ex.muscles.map(m => (
-                            <span key={m} className="px-1.5 py-0.5 rounded bg-white/5 text-[9px] text-text-secondary border border-white/5">
+                            <span key={m} className="px-1.5 py-0.5 rounded bg-white/5 text-[9px] text-text-secondary border border-border">
                               {m}
                             </span>
                           ))}
@@ -1149,7 +998,7 @@ export default function RoutinesTab({ showToast, prefilledRoutine, clearPrefill,
                       <div className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
                         selected
                           ? 'bg-accent-indigo border-accent-indigo text-white'
-                          : 'border-white/20'
+                          : 'border-border'
                       }`}>
                         {selected && <Check className="w-3.5 h-3.5 stroke-[3px]" />}
                       </div>
@@ -1164,7 +1013,7 @@ export default function RoutinesTab({ showToast, prefilledRoutine, clearPrefill,
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-white/5 bg-black/20 flex justify-between items-center shrink-0">
+            <div className="p-4 border-t border-border bg-black/20 flex justify-between items-center shrink-0">
               <span className="text-xs text-text-secondary">
                 {addSelectedIds.length} exercises selected
               </span>
@@ -1173,8 +1022,8 @@ export default function RoutinesTab({ showToast, prefilledRoutine, clearPrefill,
                 disabled={addSelectedIds.length === 0}
                 className={`px-5 py-2.5 rounded-lg text-xs font-bold shadow flex items-center gap-1 cursor-pointer transition-all ${
                   addSelectedIds.length > 0
-                    ? 'bg-gradient-to-r from-accent-indigo to-accent-purple text-white hover:opacity-90'
-                    : 'bg-white/5 text-text-muted border border-white/5 cursor-not-allowed'
+                    ? 'bg-accent text-white hover:opacity-90'
+                    : 'bg-white/5 text-text-muted border border-border cursor-not-allowed'
                 }`}
               >
                 <Check className="w-3.5 h-3.5" />

@@ -737,12 +737,12 @@ export default function ProfileTab({
   if (!user) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-        <div className="bg-[#12121a] rounded-2xl p-12 border border-white/10 shadow-sm space-y-4 text-white">
-          <div className="w-16 h-16 rounded-2xl bg-[#161624] text-[#6a6a80] border border-white/10 flex items-center justify-center text-3xl mx-auto shadow-inner">
+        <div className="bg-surface rounded-lg p-12 border border-border  space-y-4 text-text-primary">
+          <div className="w-16 h-16 rounded-lg bg-surface-subtle text-text-muted border border-border flex items-center justify-center text-3xl mx-auto ">
             👤
           </div>
-          <h3 className="font-heading font-bold text-xl text-white">Please Sign In</h3>
-          <p className="text-[#a0a0b8] text-sm max-w-xs mx-auto">
+          <h3 className="font-semibold text-xl text-text-primary">Please Sign In</h3>
+          <p className="text-text-secondary text-sm max-w-xs mx-auto">
             You need to be signed in to view and manage your fitness profile, saved library, achievements, and training history.
           </p>
         </div>
@@ -751,66 +751,66 @@ export default function ProfileTab({
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8 animate-slide-up">
+    <div className="max-w-5xl mx-auto px-4 py-6 pb-24 space-y-6">
       
-      {/* 1. Header Profile Dashboard Widget */}
-      <div className="bg-[#12121a] rounded-3xl p-6 border border-white/10 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6 mb-8 relative overflow-hidden text-white">
-        <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+      {/* Header Profile Summary */}
+      <div className="bg-surface rounded-lg p-5 border border-border flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row items-center gap-3.5 text-center sm:text-left">
           {user.avatar_url ? (
             <img 
               src={user.avatar_url} 
               alt={user.name} 
-              className="w-16 h-16 rounded-full border-2 border-accent-purple/60 shadow animate-fade-in" 
-              onError={(e) => { e.target.src = ''; }} // fallback on error
+              className="w-12 h-12 rounded-full border border-border object-cover" 
+              onError={(e) => { e.target.src = ''; }}
             />
           ) : (
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-accent-indigo to-accent-purple border border-accent-purple/40 flex items-center justify-center text-white text-3xl font-bold font-heading shadow-md shadow-accent-purple/10">
+            <div className="w-12 h-12 rounded-md bg-accent-subtle border border-accent/30 flex items-center justify-center text-accent text-lg font-semibold">
               {user.name?.charAt(0).toUpperCase() || 'U'}
             </div>
           )}
-          <div className="space-y-1">
-            <h3 className="font-heading font-black text-2xl text-white">{user.name}</h3>
-            <p className="text-xs text-[#a0a0b8]">{user.email}</p>
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-accent-purple/20 border border-accent-purple/30 text-accent-purple">
+          <div className="space-y-0.5">
+            <h1 className="text-base font-semibold text-text-primary">{user.name}</h1>
+            <p className="text-xs text-text-muted">{user.email}</p>
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 pt-1">
+              <span className="px-2 py-0.5 rounded-sm text-xs font-medium bg-surface-subtle border border-border text-text-secondary capitalize">
                 {fitnessLevel}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-accent-cyan/20 border border-accent-cyan/30 text-accent-cyan">
+              <span className="px-2 py-0.5 rounded-sm text-xs font-medium bg-accent-subtle border border-accent/25 text-accent capitalize">
                 {goal.replace('-', ' ')}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Dynamic User Stats overview */}
-        <div className="grid grid-cols-3 gap-3 sm:gap-6 bg-[#161624] border border-white/10 rounded-2xl p-4 w-full md:w-auto shadow-inner text-white">
+        {/* User Stats */}
+        <div className="grid grid-cols-3 gap-4 bg-surface-subtle border border-border rounded-md p-3 w-full md:w-auto tabular-nums">
           <div className="text-center min-w-[70px]">
-            <span className="text-xl font-heading font-black text-white block">{metrics?.totalWorkouts || 0}</span>
-            <span className="text-[10px] text-[#a0a0b8] font-bold uppercase tracking-wider block mt-1">Logs</span>
+            <span className="text-base font-semibold text-text-primary block">{metrics?.totalWorkouts || 0}</span>
+            <span className="text-[11px] text-text-muted block">Logs</span>
           </div>
-          <div className="text-center min-w-[70px] border-x border-white/10 px-2">
-            <span className="text-xl font-heading font-black text-white block">
+          <div className="text-center min-w-[70px] border-x border-border px-2">
+            <span className="text-base font-semibold text-text-primary block">
               {metrics?.totalVolumeLifted ? (metrics.totalVolumeLifted >= 1000 ? `${(metrics.totalVolumeLifted / 1000).toFixed(1)}k` : metrics.totalVolumeLifted) : 0} kg
             </span>
-            <span className="text-[10px] text-[#a0a0b8] font-bold uppercase tracking-wider block mt-1">Lifted</span>
+            <span className="text-[11px] text-text-muted block">Lifted</span>
           </div>
           <div className="text-center min-w-[70px]">
-            <span className="text-xl font-heading font-black text-white block">
+            <span className="text-base font-semibold text-text-primary block">
               {metrics?.totalDurationSeconds ? Math.round(metrics.totalDurationSeconds / 60) : 0}m
             </span>
-            <span className="text-[10px] text-[#a0a0b8] font-bold uppercase tracking-wider block mt-1">Time</span>
+            <span className="text-[11px] text-text-muted block">Time</span>
           </div>
         </div>
       </div>
 
-      {/* 2. Sub-Tabs Selector */}
-      <div className="flex bg-[#161624] border border-white/10 rounded-2xl p-1 mb-8 overflow-x-auto max-w-full scrollbar-thin">
+      {/* Sub-Tabs Selector */}
+      <div className="flex bg-surface-subtle border border-border rounded-md p-1 overflow-x-auto max-w-full">
         {[
           { id: 'overview', label: 'Overview', icon: Award },
           { id: 'achievements', label: 'Achievements', icon: Trophy },
           { id: 'workouts', label: 'Saved Workouts', icon: Dumbbell },
           { id: 'routines', label: 'Routines', icon: Calendar },
-          { id: 'history', label: 'History & Logs', icon: History },
+          { id: 'history', label: 'History', icon: History },
           { id: 'settings', label: 'Settings', icon: Settings },
         ].map((tab) => {
           const IconComponent = tab.icon;
@@ -818,14 +818,15 @@ export default function ProfileTab({
           return (
             <button
               key={tab.id}
+              type="button"
               onClick={() => setActiveSubTab(tab.id)}
-              className={`px-5 py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition-all flex items-center gap-1.5 shrink-0 ${
+              className={`px-3 py-1.5 rounded-sm text-xs font-medium cursor-pointer transition-colors duration-150 flex items-center gap-1.5 shrink-0 ${
                 active
-                  ? 'bg-gradient-to-r from-accent-indigo to-accent-purple text-white shadow-md font-bold'
-                  : 'text-[#a0a0b8] hover:text-white hover:bg-white/5'
+                  ? 'bg-surface text-text-primary border border-border'
+                  : 'text-text-secondary hover:text-text-primary border border-transparent'
               }`}
             >
-              <IconComponent className="w-4 h-4" />
+              <IconComponent className="w-3.5 h-3.5" strokeWidth={1.75} />
               {tab.label}
             </button>
           );
@@ -840,7 +841,7 @@ export default function ProfileTab({
           <div className="space-y-6">
             
             {/* Gamification Dashboard (XP progress & weekly streak) */}
-            <div className="bg-[#12121a] rounded-2xl p-6 border border-white/10 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-6 items-center text-white">
+            <div className="bg-surface rounded-lg p-6 border border-border  grid grid-cols-1 md:grid-cols-12 gap-6 items-center text-text-primary">
               
               {/* Level Progress Circle / Details (Col 7) */}
               <div className="md:col-span-7 flex flex-col sm:flex-row items-center gap-6">
@@ -861,28 +862,28 @@ export default function ProfileTab({
                     </defs>
                   </svg>
                   <div className="flex flex-col items-center select-none z-10">
-                    <span className="text-[10px] text-[#a0a0b8] uppercase font-bold tracking-wider">Level</span>
-                    <span className="text-3xl font-heading font-black text-white">{gamificationContext.level}</span>
+                    <span className="text-[10px] text-text-secondary uppercase font-bold tracking-wider">Level</span>
+                    <span className="text-3xl font-semibold text-text-primary">{gamificationContext.level}</span>
                   </div>
                 </div>
 
                 {/* Level Title details */}
                 <div className="text-center sm:text-left space-y-1.5 flex-grow">
-                  <span className="text-xl font-heading font-black text-white flex items-center justify-center sm:justify-start gap-2">
+                  <span className="text-xl font-semibold text-text-primary flex items-center justify-center sm:justify-start gap-2">
                     {localGamification.title}
                   </span>
-                  <p className="text-xs text-[#a0a0b8] leading-relaxed max-w-sm">
+                  <p className="text-xs text-text-secondary leading-relaxed max-w-sm">
                     {localGamification.desc}
                   </p>
                   
                   {/* Horizontal progress tracker */}
                   <div className="space-y-1 pt-1.5">
-                    <div className="flex justify-between text-[10px] font-bold text-[#6a6a80]">
+                    <div className="flex justify-between text-[10px] font-bold text-text-muted">
                       <span>XP Progress</span>
                       <span>{localGamification.currentLevelXP.toLocaleString()} / {localGamification.xpNeededForNext.toLocaleString()} XP</span>
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-[#161624] overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-accent-indigo to-accent-purple rounded-full"
+                    <div className="w-full h-1.5 rounded-full bg-surface-subtle overflow-hidden">
+                      <div className="h-full bg-accent rounded-full"
                         style={{ width: `${localGamification.progressPercent}%` }}
                       ></div>
                     </div>
@@ -891,16 +892,16 @@ export default function ProfileTab({
               </div>
 
               {/* Consistency Streaks & Checkmarks (Col 5) */}
-              <div className="md:col-span-5 border-t md:border-t-0 md:border-l border-white/10 pt-6 md:pt-0 md:pl-6 space-y-4">
+              <div className="md:col-span-5 border-t md:border-t-0 md:border-l border-border pt-6 md:pt-0 md:pl-6 space-y-4">
                 
                 {/* Streak counter */}
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-accent-rose/10 border border-accent-rose/20 flex items-center justify-center text-accent-rose text-lg shadow-inner">
+                  <div className="w-10 h-10 rounded-md bg-accent-rose/10 border border-accent-rose/20 flex items-center justify-center text-accent-rose text-lg ">
                     🔥
                   </div>
                   <div>
-                    <span className="text-[10px] text-[#a0a0b8] uppercase font-bold tracking-wider block">Consistency Streak</span>
-                    <span className="text-base font-heading font-extrabold text-white flex items-center gap-1.5">
+                    <span className="text-[10px] text-text-secondary uppercase font-bold tracking-wider block">Consistency Streak</span>
+                    <span className="text-base font-semibold text-text-primary flex items-center gap-1.5">
                       {localGamification.streak} {localGamification.streak === 1 ? 'Active Day' : 'Consecutive Days'}
                     </span>
                   </div>
@@ -908,15 +909,15 @@ export default function ProfileTab({
 
                 {/* Weekly calendar checkboxes */}
                 <div className="space-y-2">
-                  <span className="text-[9px] text-[#6a6a80] font-bold uppercase tracking-wider block">Weekly Consistency</span>
+                  <span className="text-[9px] text-text-muted font-bold uppercase tracking-wider block">Weekly Consistency</span>
                   <div className="grid grid-cols-7 gap-1">
                     {localGamification.weekDaysStatus.map((day, idx) => (
                       <div key={idx} className="flex flex-col items-center gap-1">
-                        <span className="text-[8px] text-[#6a6a80] font-extrabold uppercase">{day.name}</span>
+                        <span className="text-[8px] text-text-muted font-extrabold uppercase">{day.name}</span>
                         <div className={`w-8 h-8 rounded-lg border flex items-center justify-center text-xs font-bold transition-all ${
                           day.active
-                            ? 'bg-accent-emerald/20 border-accent-emerald/30 text-accent-emerald shadow-lg shadow-accent-emerald/5'
-                            : 'bg-[#161624] border-white/5 text-[#a0a0b8]'
+                            ? 'bg-accent-emerald/20 border-accent-emerald/30 text-accent-emerald shadow-accent-emerald/5'
+                            : 'bg-surface-subtle border-border text-text-secondary'
                         }`}
                           title={`${day.name} ${day.dayOfMonth} ${day.active ? '(Completed)' : '(No log)'}`}
                         >
@@ -937,12 +938,12 @@ export default function ProfileTab({
             <div className="lg:col-span-7 space-y-6">
               
               {(!weight || !height || !age) ? (
-                <div className="bg-[#12121a] rounded-2xl p-10 text-center border border-white/10 shadow-sm space-y-4 text-white">
-                  <div className="w-12 h-12 rounded-xl bg-[#161624] text-[#6a6a80] border border-white/10 flex items-center justify-center text-2xl mx-auto shadow-inner">
+                <div className="bg-surface rounded-lg p-10 text-center border border-border  space-y-4 text-text-primary">
+                  <div className="w-12 h-12 rounded-md bg-surface-subtle text-text-muted border border-border flex items-center justify-center text-2xl mx-auto ">
                     📊
                   </div>
-                  <h3 className="font-heading font-bold text-white text-base">Metrics Required</h3>
-                  <p className="text-[#a0a0b8] text-xs max-w-xs mx-auto">
+                  <h3 className="font-semibold text-text-primary text-base">Metrics Required</h3>
+                  <p className="text-text-secondary text-xs max-w-xs mx-auto">
                     Fill in your age, weight, and height in the <strong>Settings</strong> tab to unlock real-time physiological analytics.
                   </p>
                 </div>
@@ -950,66 +951,66 @@ export default function ProfileTab({
                 <>
                   {/* AI Tailored Program Blueprint Card */}
                   {aiBlueprint ? (
-                    <div className="bg-[#12121a] rounded-2xl p-6 border border-white/10 shadow-sm space-y-6 animate-fade-in relative overflow-hidden text-white">
+                    <div className="bg-surface rounded-lg p-6 border border-border  space-y-6 animate-fade-in relative overflow-hidden text-text-primary">
                       <div className="absolute right-0 top-0 w-16 h-16 bg-accent-purple/10 rounded-bl-full flex items-center justify-center text-lg font-bold">
                         ✨
                       </div>
 
-                      <div className="border-b border-white/10 pb-4 space-y-1">
-                        <h3 className="font-heading font-black text-xl text-white flex items-center gap-2">
+                      <div className="border-b border-border pb-4 space-y-1">
+                        <h3 className="font-semibold text-xl text-text-primary flex items-center gap-2">
                           <Award className="w-5 h-5 text-accent-emerald" />
                           AI Coach Program Blueprint
                         </h3>
-                        <p className="text-xs text-[#a0a0b8]">Fully personalized training structure generated by your AI trainer</p>
+                        <p className="text-xs text-text-secondary">Fully personalized training structure generated by your AI trainer</p>
                       </div>
 
                       <div className="space-y-4">
-                        <div className="p-4 rounded-xl bg-[#161624] border border-white/5 space-y-2.5">
+                        <div className="p-4 rounded-md bg-surface-subtle border border-border space-y-2.5">
                           <div className="flex justify-between items-center">
                             <span className="text-xs font-bold text-accent-emerald uppercase tracking-wider">Recommended Split</span>
-                            <span className="text-xs font-black text-white bg-accent-emerald/10 border border-accent-emerald/20 px-2 py-0.5 rounded-full">{aiBlueprint.recommendedSplit}</span>
+                            <span className="text-xs font-black text-text-primary bg-accent-emerald/10 border border-accent-emerald/20 px-2 py-0.5 rounded-full">{aiBlueprint.recommendedSplit}</span>
                           </div>
-                          <div className="w-full h-px bg-white/10"></div>
-                          <div className="grid grid-cols-1 gap-1 text-xs text-[#a0a0b8]">
+                          <div className="w-full h-px bg-surface-subtle"></div>
+                          <div className="grid grid-cols-1 gap-1 text-xs text-text-secondary">
                             {aiBlueprint.weeklySchedule?.map((dayText, idx) => (
-                              <div key={idx} className="flex justify-between py-0.5 border-b border-white/5 last:border-0">
-                                <span className="text-[#a0a0b8] font-medium">{dayText.split(':')[0]}</span>
-                                <span className="text-white font-bold text-right">{dayText.split(':').slice(1).join(':').trim()}</span>
+                              <div key={idx} className="flex justify-between py-0.5 border-b border-border last:border-0">
+                                <span className="text-text-secondary font-medium">{dayText.split(':')[0]}</span>
+                                <span className="text-text-primary font-bold text-right">{dayText.split(':').slice(1).join(':').trim()}</span>
                               </div>
                             ))}
                           </div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-3">
-                          <div className="p-3.5 rounded-xl bg-[#161624] border border-white/5 text-center">
-                            <span className="text-[10px] font-bold text-[#6a6a80] uppercase tracking-wider block">Daily Calories</span>
+                          <div className="p-3.5 rounded-md bg-surface-subtle border border-border text-center">
+                            <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">Daily Calories</span>
                             <span className="text-xl font-black text-accent-purple block mt-1">{aiBlueprint.targetCalories} kcal</span>
                           </div>
-                          <div className="p-3.5 rounded-xl bg-[#161624] border border-white/5 text-center">
-                            <span className="text-[10px] font-bold text-[#6a6a80] uppercase tracking-wider block">Daily Protein</span>
+                          <div className="p-3.5 rounded-md bg-surface-subtle border border-border text-center">
+                            <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">Daily Protein</span>
                             <span className="text-xl font-black text-accent-cyan block mt-1">{aiBlueprint.proteinGrams}g</span>
                           </div>
                         </div>
 
-                        <div className="p-4 rounded-xl bg-[#161624] border border-white/5 space-y-1.5 text-xs">
-                          <h4 className="font-bold text-[#a0a0b8] flex items-center gap-1.5">
+                        <div className="p-4 rounded-md bg-surface-subtle border border-border space-y-1.5 text-xs">
+                          <h4 className="font-bold text-text-secondary flex items-center gap-1.5">
                             🩺 Coach Safety & Setup boundaries
                           </h4>
-                          <p className="text-[#a0a0b8] leading-relaxed italic">
+                          <p className="text-text-secondary leading-relaxed italic">
                             "{aiBlueprint.coachAdvice}"
                           </p>
                         </div>
 
-                        <div className="p-3.5 rounded-xl border border-accent-purple/20 bg-accent-purple/5 text-center text-xs">
-                          <span className="text-[10px] font-bold text-[#a0a0b8] uppercase tracking-wider block">Active Milestone</span>
-                          <span className="font-bold text-white mt-1 block">🏆 {aiBlueprint.keyMilestone}</span>
+                        <div className="p-3.5 rounded-md border border-accent-purple/20 bg-accent-purple/5 text-center text-xs">
+                          <span className="text-[10px] font-bold text-text-secondary uppercase tracking-wider block">Active Milestone</span>
+                          <span className="font-bold text-text-primary mt-1 block">🏆 {aiBlueprint.keyMilestone}</span>
                         </div>
 
                         <button
                           type="button"
                           onClick={handleRegenerateBlueprint}
                           disabled={analyzingProfile}
-                          className="w-full py-2.5 rounded-xl bg-[#161624] border border-white/10 hover:bg-white/5 text-[#ededed] font-semibold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+                          className="w-full py-2.5 rounded-md bg-surface-subtle border border-border hover:bg-surface-subtle text-text-primary font-semibold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
                         >
                           <span>⚡</span>
                           {analyzingProfile ? 'Regenerating...' : 'Regenerate AI Blueprint'}
@@ -1017,19 +1018,19 @@ export default function ProfileTab({
                       </div>
                     </div>
                   ) : (
-                    <div className="bg-[#12121a] rounded-2xl p-6 border border-white/10 shadow-sm space-y-4 animate-fade-in text-center text-white">
-                      <div className="w-12 h-12 rounded-xl bg-accent-purple/10 text-accent-purple flex items-center justify-center text-xl mx-auto border border-accent-purple/20">
+                    <div className="bg-surface rounded-lg p-6 border border-border  space-y-4 animate-fade-in text-center text-text-primary">
+                      <div className="w-12 h-12 rounded-md bg-accent-purple/10 text-accent-purple flex items-center justify-center text-xl mx-auto border border-accent-purple/20">
                         🧠
                       </div>
-                      <h3 className="font-heading font-bold text-white text-base">No AI Program Blueprint Generated</h3>
-                      <p className="text-xs text-[#a0a0b8] max-w-sm mx-auto leading-relaxed">
+                      <h3 className="font-semibold text-text-primary text-base">No AI Program Blueprint Generated</h3>
+                      <p className="text-xs text-text-secondary max-w-sm mx-auto leading-relaxed">
                         Complete your metrics in the Settings tab, then generate your custom split schedule and coaching suggestions here.
                       </p>
                       <button
                         type="button"
                         onClick={handleRegenerateBlueprint}
                         disabled={analyzingProfile}
-                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-accent-indigo to-accent-purple text-white font-bold text-xs shadow-md shadow-accent-purple/10 flex items-center justify-center gap-1.5 mx-auto transition-all cursor-pointer disabled:opacity-50"
+                        className="px-4 py-2 rounded-md bg-accent text-text-primary font-bold text-xs  shadow-accent-purple/10 flex items-center justify-center gap-1.5 mx-auto transition-all cursor-pointer disabled:opacity-50"
                       >
                         <span>⚡</span>
                         {analyzingProfile ? 'Generating Blueprint...' : 'Generate AI Blueprint'}
@@ -1039,20 +1040,20 @@ export default function ProfileTab({
 
                   {/* BMI Widget */}
                   {bmi && (
-                    <div className="bg-[#12121a] rounded-2xl p-6 border border-white/10 shadow-sm space-y-4 text-white">
-                      <h3 className="font-heading font-bold text-lg text-white flex items-center gap-2">
+                    <div className="bg-surface rounded-lg p-6 border border-border  space-y-4 text-text-primary">
+                      <h3 className="font-semibold text-lg text-text-primary flex items-center gap-2">
                         <Scale className="w-5 h-5 text-accent-cyan" />
                         Body Mass Index (BMI)
                       </h3>
                       <div className="flex items-center gap-6">
-                        <div className="text-4xl font-heading font-black text-white bg-[#161624] border border-white/10 w-20 h-20 flex items-center justify-center shadow-inner shrink-0 rounded-2xl">
+                        <div className="text-4xl font-semibold text-text-primary bg-surface-subtle border border-border w-20 h-20 flex items-center justify-center  shrink-0 rounded-lg">
                           {bmi}
                         </div>
                         <div>
                           <span className={`px-2.5 py-1 rounded-full text-xs font-bold border uppercase tracking-wider ${bmiCat?.color}`}>
                             {bmiCat?.label}
                           </span>
-                          <p className="text-xs text-[#a0a0b8] mt-3 leading-relaxed">
+                          <p className="text-xs text-text-secondary mt-3 leading-relaxed">
                             BMI is a general screening indicator of body density based on weight and height metrics.
                           </p>
                         </div>
@@ -1062,17 +1063,17 @@ export default function ProfileTab({
 
                   {/* Macro Targets */}
                   {macros && (
-                    <div className="bg-[#12121a] rounded-2xl p-6 border border-white/10 shadow-sm space-y-6 text-white">
-                      <div className="border-b border-white/10 pb-4 flex justify-between items-center">
-                        <h3 className="font-heading font-bold text-lg text-white flex items-center gap-2">
+                    <div className="bg-surface rounded-lg p-6 border border-border  space-y-6 text-text-primary">
+                      <div className="border-b border-border pb-4 flex justify-between items-center">
+                        <h3 className="font-semibold text-lg text-text-primary flex items-center gap-2">
                           <Flame className="w-5 h-5 text-accent-purple" />
                           Daily Nutritional Target
                         </h3>
                         <div className="text-right">
-                          <span className="text-2xl font-heading font-black text-accent-purple block">
+                          <span className="text-2xl font-semibold text-accent-purple block">
                             {macros.calories} kcal
                           </span>
-                          <span className="text-[10px] text-[#a0a0b8] uppercase font-bold tracking-wide">
+                          <span className="text-[10px] text-text-secondary uppercase font-bold tracking-wide">
                             Estimated Target
                           </span>
                         </div>
@@ -1081,47 +1082,47 @@ export default function ProfileTab({
                       <div className="space-y-4">
                         {/* Protein */}
                         <div className="space-y-1.5">
-                          <div className="flex justify-between text-xs font-bold text-white">
+                          <div className="flex justify-between text-xs font-bold text-text-primary">
                             <span className="flex items-center gap-1">
                               <span className="w-2.5 h-2.5 rounded-full bg-accent-indigo"></span>
                               Protein (Goal-preserving)
                             </span>
-                            <span className="text-[#a0a0b8]">{macros.protein}g · {macros.protein * 4} kcal</span>
+                            <span className="text-text-secondary">{macros.protein}g · {macros.protein * 4} kcal</span>
                           </div>
-                          <div className="w-full h-2.5 rounded-full bg-[#161624] overflow-hidden">
+                          <div className="w-full h-2.5 rounded-full bg-surface-subtle overflow-hidden">
                             <div className="h-full bg-accent-indigo" style={{ width: `${Math.min(100, (macros.protein * 4 / macros.calories) * 100)}%` }}></div>
                           </div>
                         </div>
 
                         {/* Carbs */}
                         <div className="space-y-1.5">
-                          <div className="flex justify-between text-xs font-bold text-white">
+                          <div className="flex justify-between text-xs font-bold text-text-primary">
                             <span className="flex items-center gap-1">
                               <span className="w-2.5 h-2.5 rounded-full bg-accent-cyan"></span>
                               Carbohydrates (Energy supply)
                             </span>
-                            <span className="text-[#a0a0b8]">{macros.carbs}g · {macros.carbs * 4} kcal</span>
+                            <span className="text-text-secondary">{macros.carbs}g · {macros.carbs * 4} kcal</span>
                           </div>
-                          <div className="w-full h-2.5 rounded-full bg-[#161624] overflow-hidden">
+                          <div className="w-full h-2.5 rounded-full bg-surface-subtle overflow-hidden">
                             <div className="h-full bg-accent-cyan" style={{ width: `${Math.min(100, (macros.carbs * 4 / macros.calories) * 100)}%` }}></div>
                           </div>
                         </div>
 
                         {/* Fats */}
                         <div className="space-y-1.5">
-                          <div className="flex justify-between text-xs font-bold text-white">
+                          <div className="flex justify-between text-xs font-bold text-text-primary">
                             <span className="flex items-center gap-1">
                               <span className="w-2.5 h-2.5 rounded-full bg-accent-purple"></span>
                               Fats (Hormonal baseline)
                             </span>
-                            <span className="text-[#a0a0b8]">{macros.fats}g · {macros.fats * 9} kcal</span>
+                            <span className="text-text-secondary">{macros.fats}g · {macros.fats * 9} kcal</span>
                           </div>
-                          <div className="w-full h-2.5 rounded-full bg-[#161624] overflow-hidden">
+                          <div className="w-full h-2.5 rounded-full bg-surface-subtle overflow-hidden">
                             <div className="h-full bg-accent-purple" style={{ width: `${Math.min(100, (macros.fats * 9 / macros.calories) * 100)}%` }}></div>
                           </div>
                         </div>
                       </div>
-                      <p className="text-[11px] text-[#6a6a80] leading-relaxed">
+                      <p className="text-[11px] text-text-muted leading-relaxed">
                         💡 Estimated using the Mifflin-St Jeor BMR formula at moderate daily activity. Protein targets body weight preservation, fats maintain hormonal balance, and carbs fill the remainder.
                       </p>
                     </div>
@@ -1132,8 +1133,8 @@ export default function ProfileTab({
 
             {/* Right side: Milestones & Achievements (Moved here from Analytics Tab) */}
             <div className="lg:col-span-5 space-y-6">
-              <div className="bg-[#12121a] rounded-2xl p-6 border border-white/10 shadow-sm space-y-4 text-white">
-                <h3 className="font-heading font-black text-lg text-[#ededed] flex items-center gap-2 pb-3 border-b border-white/10">
+              <div className="bg-surface rounded-lg p-6 border border-border  space-y-4 text-text-primary">
+                <h3 className="font-semibold text-lg text-text-primary flex items-center gap-2 pb-3 border-b border-border">
                   <Award className="w-5 h-5 text-accent-purple" />
                   Milestones & Achievements
                 </h3>
@@ -1142,23 +1143,23 @@ export default function ProfileTab({
                   {achievementsContext.map((ach) => (
                     <div
                       key={ach.id}
-                      className={`rounded-xl p-3.5 border transition-all flex items-center justify-between gap-4 ${
+                      className={`rounded-md p-3.5 border transition-all flex items-center justify-between gap-4 ${
                         ach.unlocked
-                          ? 'bg-amber-500/10 border-amber-500/30 text-white shadow-sm'
-                          : 'bg-white/5 border-white/10'
+                          ? 'bg-amber-500/10 border-amber-500/30 text-text-primary '
+                          : 'bg-surface-subtle border-border'
                       }`}
                     >
                       <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                        <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-xl border shrink-0 ${
+                        <div className={`w-11 h-11 rounded-md flex items-center justify-center text-xl border shrink-0 ${
                           ach.unlocked
-                            ? 'bg-gradient-to-br from-accent-gold to-accent-amber text-[#0a0a0f] border-accent-gold/40 shadow-md shadow-accent-gold/20'
-                            : 'bg-white/5 border-white/10 text-text-muted'
+                            ? 'bg-surface-subtle text-[#0a0a0f] border-accent-gold/40  shadow-accent-gold/20'
+                            : 'bg-surface-subtle border-border text-text-muted'
                         }`}>
                           {ach.icon}
                         </div>
                         <div className="space-y-0.5 min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className={`font-bold text-xs truncate ${ach.unlocked ? 'text-white font-extrabold' : 'text-text-secondary'}`}>
+                            <span className={`font-bold text-xs truncate ${ach.unlocked ? 'text-text-primary font-extrabold' : 'text-text-secondary'}`}>
                               {ach.name || ach.title}
                             </span>
                             {ach.unlocked && (
@@ -1176,7 +1177,7 @@ export default function ProfileTab({
                         {ach.unlocked ? (
                           <span className="text-xs font-black text-accent-gold">+{ach.xpReward} XP</span>
                         ) : (
-                          <span className="text-[10px] font-bold text-text-muted flex items-center gap-1 bg-white/5 px-2 py-1 rounded-lg border border-white/10">
+                          <span className="text-[10px] font-bold text-text-muted flex items-center gap-1 bg-surface-subtle px-2 py-1 rounded-lg border border-border">
                             🔒 Locked
                           </span>
                         )}
@@ -1195,19 +1196,19 @@ export default function ProfileTab({
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 className="font-heading font-bold text-xl text-white">Saved Workout Templates</h3>
-                <p className="text-xs text-[#a0a0b8] mt-1">Manage and start your personalized workout templates.</p>
+                <h3 className="font-semibold text-xl text-text-primary">Saved Workout Templates</h3>
+                <p className="text-xs text-text-secondary mt-1">Manage and start your personalized workout templates.</p>
               </div>
 
               {/* Search bar */}
               <div className="relative w-full sm:w-64">
-                <Search className="w-4 h-4 text-[#6a6a80] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input 
                   type="text"
                   placeholder="Search workouts..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-[#161624] border border-white/10 text-white placeholder-[#6a6a80] focus:outline-none focus:border-accent-purple transition-all"
+                  className="w-full pl-9 pr-4 py-2 text-xs rounded-md bg-surface-subtle border border-border text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple transition-all"
                 />
               </div>
             </div>
@@ -1215,7 +1216,7 @@ export default function ProfileTab({
             {loadingData ? (
               <div className="space-y-4 animate-pulse">
                 {[1, 2, 3].map(i => (
-                  <div key={i} className="h-16 bg-[#161624] rounded-2xl border border-white/10"></div>
+                  <div key={i} className="h-16 bg-surface-subtle rounded-lg border border-border"></div>
                 ))}
               </div>
             ) : filteredWorkouts.length > 0 ? (
@@ -1224,13 +1225,13 @@ export default function ProfileTab({
                   <div
                     key={w.id}
                     onClick={() => onInspectWorkout && onInspectWorkout(w)}
-                    className="bg-[#12121a] rounded-2xl p-5 border border-white/10 hover:border-white/20 transition-all flex items-center justify-between gap-4 cursor-pointer group shadow-sm text-white"
+                    className="bg-surface rounded-lg p-5 border border-border hover:border-border transition-all flex items-center justify-between gap-4 cursor-pointer group  text-text-primary"
                   >
                     <div>
-                      <h4 className="font-heading font-bold text-white text-base group-hover:text-accent-cyan transition-colors">
+                      <h4 className="font-semibold text-text-primary text-base group-hover:text-accent-cyan transition-colors">
                         {w.name}
                       </h4>
-                      <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#6a6a80] mt-1">
+                      <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-text-muted mt-1">
                         <span>{w.totalExercises || w.exercises?.length} exercises</span>
                         <span>·</span>
                         <span>~{w.estimatedMinutes} min</span>
@@ -1241,14 +1242,14 @@ export default function ProfileTab({
                     <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
                       <button
                         onClick={(e) => { e.stopPropagation(); onStartWorkout && onStartWorkout(w); }}
-                        className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-accent-indigo to-accent-purple text-white text-xs font-bold shadow hover:opacity-90 flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-accent text-text-primary text-xs font-bold shadow hover:opacity-90 flex items-center gap-1 cursor-pointer"
                       >
                         <Play className="w-3.5 h-3.5 fill-white" />
                         Start
                       </button>
                       <button
                         onClick={(e) => handleDeleteWorkout(w.id, e)}
-                        className="p-2 rounded-lg bg-[#161624] text-[#a0a0b8] hover:bg-accent-rose/10 hover:text-accent-rose border border-white/10 transition-colors cursor-pointer"
+                        className="p-2 rounded-lg bg-surface-subtle text-text-secondary hover:bg-accent-rose/10 hover:text-accent-rose border border-border transition-colors cursor-pointer"
                         title="Delete Workout"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -1258,12 +1259,12 @@ export default function ProfileTab({
                 ))}
               </div>
             ) : (
-              <div className="bg-[#12121a] rounded-2xl p-12 text-center border border-white/10 space-y-4 shadow-sm text-white">
-                <div className="w-14 h-14 rounded-2xl bg-[#161624] border border-white/10 flex items-center justify-center text-2xl mx-auto shadow-inner">
+              <div className="bg-surface rounded-lg p-12 text-center border border-border space-y-4  text-text-primary">
+                <div className="w-14 h-14 rounded-lg bg-surface-subtle border border-border flex items-center justify-center text-2xl mx-auto ">
                   📚
                 </div>
-                <h3 className="font-heading font-bold text-white text-base">No Workouts Saved</h3>
-                <p className="text-[#a0a0b8] text-xs max-w-xs mx-auto">
+                <h3 className="font-semibold text-text-primary text-base">No Workouts Saved</h3>
+                <p className="text-text-secondary text-xs max-w-xs mx-auto">
                   Generate layouts in the Planner page and save them to build templates here.
                 </p>
               </div>
@@ -1275,14 +1276,14 @@ export default function ProfileTab({
         {activeSubTab === 'routines' && (
           <div className="space-y-6">
             <div>
-              <h3 className="font-heading font-bold text-xl text-white">Weekly Routine Plans</h3>
-              <p className="text-xs text-[#a0a0b8] mt-1">Select structured plans to map out your training days.</p>
+              <h3 className="font-semibold text-xl text-text-primary">Weekly Routine Plans</h3>
+              <p className="text-xs text-text-secondary mt-1">Select structured plans to map out your training days.</p>
             </div>
 
             {loadingData ? (
               <div className="space-y-4 animate-pulse">
                 {[1, 2, 3].map(i => (
-                  <div key={i} className="h-16 bg-[#161624] rounded-2xl border border-white/10"></div>
+                  <div key={i} className="h-16 bg-surface-subtle rounded-lg border border-border"></div>
                 ))}
               </div>
             ) : savedRoutines.length > 0 ? (
@@ -1291,13 +1292,13 @@ export default function ProfileTab({
                   <div
                     key={r.id}
                     onClick={() => onInspectRoutine && onInspectRoutine(r)}
-                    className="bg-[#12121a] rounded-2xl p-5 border border-white/10 hover:border-white/20 transition-all flex items-center justify-between gap-4 cursor-pointer group shadow-sm text-white"
+                    className="bg-surface rounded-lg p-5 border border-border hover:border-border transition-all flex items-center justify-between gap-4 cursor-pointer group  text-text-primary"
                   >
                     <div>
-                      <h4 className="font-heading font-bold text-white text-base group-hover:text-accent-cyan transition-colors">
+                      <h4 className="font-semibold text-text-primary text-base group-hover:text-accent-cyan transition-colors">
                         {r.name}
                       </h4>
-                      <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#6a6a80] mt-1">
+                      <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-text-muted mt-1">
                         <span className="capitalize">{r.splitName || 'Custom'} split</span>
                         <span>·</span>
                         <span>{r.daysPerWeek} training days/week</span>
@@ -1308,13 +1309,13 @@ export default function ProfileTab({
                     <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
                       <button
                         onClick={(e) => { e.stopPropagation(); onInspectRoutine && onInspectRoutine(r); }}
-                        className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-accent-indigo to-accent-purple text-white text-xs font-bold shadow hover:opacity-90 flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-accent text-text-primary text-xs font-bold shadow hover:opacity-90 flex items-center gap-1 cursor-pointer"
                       >
                         Inspect
                       </button>
                       <button
                         onClick={(e) => handleDeleteRoutine(r.id, e)}
-                        className="p-2 rounded-lg bg-[#161624] text-[#a0a0b8] hover:bg-accent-rose/10 hover:text-accent-rose border border-white/10 transition-colors cursor-pointer"
+                        className="p-2 rounded-lg bg-surface-subtle text-text-secondary hover:bg-accent-rose/10 hover:text-accent-rose border border-border transition-colors cursor-pointer"
                         title="Delete Routine"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -1324,12 +1325,12 @@ export default function ProfileTab({
                 ))}
               </div>
             ) : (
-              <div className="bg-[#12121a] rounded-2xl p-12 text-center border border-white/10 space-y-4 shadow-sm text-white">
-                <div className="w-14 h-14 rounded-2xl bg-[#161624] border border-white/10 flex items-center justify-center text-2xl mx-auto shadow-inner">
+              <div className="bg-surface rounded-lg p-12 text-center border border-border space-y-4  text-text-primary">
+                <div className="w-14 h-14 rounded-lg bg-surface-subtle border border-border flex items-center justify-center text-2xl mx-auto ">
                   📅
                 </div>
-                <h3 className="font-heading font-bold text-white text-base">No Weekly Routines</h3>
-                <p className="text-[#a0a0b8] text-xs max-w-xs mx-auto">
+                <h3 className="font-semibold text-text-primary text-base">No Weekly Routines</h3>
+                <p className="text-text-secondary text-xs max-w-xs mx-auto">
                   Build custom routine schedules inside the Planner page and click Save.
                 </p>
               </div>
@@ -1340,23 +1341,23 @@ export default function ProfileTab({
         {/* TAB: History & Logs */}
         {activeSubTab === 'history' && (
           <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
               <div>
-                <h3 className="font-heading font-bold text-xl text-white">Activity & Nutrition History</h3>
-                <p className="text-xs text-[#a0a0b8] mt-1">View, filter, delete, or manually log your activities.</p>
+                <h3 className="font-semibold text-xl text-text-primary">Activity & Nutrition History</h3>
+                <p className="text-xs text-text-secondary mt-1">View, filter, delete, or manually log your activities.</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
                 {/* Filter Selector */}
-                <div className="flex bg-[#161624] border border-white/10 rounded-xl p-1 shrink-0">
+                <div className="flex bg-surface-subtle border border-border rounded-md p-1 shrink-0">
                   {['all', 'workout', 'meal'].map((filterVal) => (
                     <button
                       key={filterVal}
                       onClick={() => setLogFilter(filterVal)}
                       className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-all ${
                         logFilter === filterVal
-                          ? 'bg-gradient-to-r from-accent-indigo to-accent-purple text-white shadow'
-                          : 'text-[#a0a0b8] hover:text-white'
+                          ? 'bg-accent text-text-primary shadow'
+                          : 'text-text-secondary hover:text-text-primary'
                       }`}
                     >
                       {filterVal === 'all' ? 'All Logs' : filterVal === 'workout' ? 'Workouts' : 'Meals'}
@@ -1367,17 +1368,17 @@ export default function ProfileTab({
               <div className="relative shrink-0">
                 <button
                   onClick={() => setLogMenuOpen(!logMenuOpen)}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-accent-indigo via-accent-purple to-accent-cyan text-white text-xs font-bold shadow hover:opacity-90 transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
+                  className="px-4 py-2 rounded-md bg-accent text-text-primary text-xs font-bold shadow hover:opacity-90 transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <Plus className="w-4 h-4" />
                   Log Activity
-                  <ChevronDown className="w-3 h-3 text-white" />
+                  <ChevronDown className="w-3 h-3 text-text-primary" />
                 </button>
 
                 {logMenuOpen && (
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setLogMenuOpen(false)} />
-                    <div className="absolute right-0 mt-2.5 w-40 rounded-xl bg-white border border-gray-150 p-1.5 shadow-2xl z-50 text-[#1e1f22] animate-slide-up text-left">
+                    <div className="absolute right-0 mt-2.5 w-40 rounded-md bg-white border border-gray-150 p-1.5 z-50 text-[#1e1f22] animate-slide-up text-left">
                       <button
                         onClick={() => {
                           setIsAddModalOpen(true);
@@ -1412,7 +1413,7 @@ export default function ProfileTab({
             {loadingData ? (
               <div className="space-y-4 animate-pulse">
                 {[1, 2, 3].map(i => (
-                  <div key={i} className="h-20 bg-[#161624] rounded-2xl border border-white/10"></div>
+                  <div key={i} className="h-20 bg-surface-subtle rounded-lg border border-border"></div>
                 ))}
               </div>
             ) : filteredCombinedLogs.length > 0 ? (
@@ -1436,16 +1437,16 @@ export default function ProfileTab({
                     return (
                       <div
                         key={log.id}
-                        className="bg-[#12121a] rounded-2xl border border-white/10 shadow-sm overflow-hidden transition-all animate-fade-in text-white"
+                        className="bg-surface rounded-lg border border-border  overflow-hidden transition-all animate-fade-in text-text-primary"
                       >
                         <div
                           onClick={() => setExpandedLogId(isExpanded ? null : log.id)}
-                          className="p-5 flex items-center justify-between gap-4 cursor-pointer hover:bg-white/5 transition-colors"
+                          className="p-5 flex items-center justify-between gap-4 cursor-pointer hover:bg-surface-subtle transition-colors"
                         >
                           <div>
-                            <h4 className="font-heading font-bold text-white text-base">{log.name}</h4>
-                            <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#6a6a80] mt-1 items-center">
-                              <span className="flex items-center gap-1 font-semibold text-[#a0a0b8]">
+                            <h4 className="font-semibold text-text-primary text-base">{log.name}</h4>
+                            <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-text-muted mt-1 items-center">
+                              <span className="flex items-center gap-1 font-semibold text-text-secondary">
                                 <Calendar className="w-3.5 h-3.5" />
                                 {formatDate(log.date || log.loggedAt)}
                               </span>
@@ -1468,20 +1469,20 @@ export default function ProfileTab({
                           <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
                             <button
                               onClick={() => setExpandedLogId(isExpanded ? null : log.id)}
-                              className="p-1.5 rounded text-[#a0a0b8] hover:text-white transition-colors cursor-pointer"
+                              className="p-1.5 rounded text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
                             >
                               {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                             </button>
                             <button
                               onClick={() => setEditingLog(log)}
-                              className="p-2 rounded-lg bg-[#161624] text-[#a0a0b8] hover:bg-accent-cyan/10 hover:text-accent-cyan border border-white/10 transition-colors cursor-pointer"
+                              className="p-2 rounded-lg bg-surface-subtle text-text-secondary hover:bg-accent-cyan/10 hover:text-accent-cyan border border-border transition-colors cursor-pointer"
                               title="Edit Log"
                             >
                               <Edit3 className="w-4 h-4" />
                             </button>
                             <button
                               onClick={(e) => handleDeleteLog(log.id, e)}
-                              className="p-2 rounded-lg bg-[#161624] text-[#a0a0b8] hover:bg-accent-rose/10 hover:text-accent-rose border border-white/10 transition-colors cursor-pointer"
+                              className="p-2 rounded-lg bg-surface-subtle text-text-secondary hover:bg-accent-rose/10 hover:text-accent-rose border border-border transition-colors cursor-pointer"
                               title="Delete Log"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -1490,10 +1491,10 @@ export default function ProfileTab({
                         </div>
 
                         {isExpanded && log.exercises && (
-                          <div className="p-5 border-t border-white/10 bg-[#161624]/30 space-y-4 animate-fade-in">
+                          <div className="p-5 border-t border-border bg-surface-subtle space-y-4 animate-fade-in">
                             {log.exercises.map((ex, exIdx) => (
                               <div key={exIdx} className="space-y-1.5">
-                                <span className="font-bold text-white text-xs block">{ex.name}</span>
+                                <span className="font-bold text-text-primary text-xs block">{ex.name}</span>
                                 <div className="flex flex-wrap gap-1.5">
                                   {Array.isArray(ex.sets) && ex.sets.map((set, sIdx) => (
                                     <span
@@ -1501,7 +1502,7 @@ export default function ProfileTab({
                                       className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${
                                         set.completed
                                           ? 'bg-accent-emerald/10 text-accent-emerald border-accent-emerald/20 font-bold'
-                                          : 'bg-[#12121a] text-[#a0a0b8] border border-white/5 line-through'
+                                          : 'bg-surface text-text-secondary border border-border line-through'
                                       }`}
                                     >
                                       Set {sIdx + 1}: {set.weight}kg × {set.reps}
@@ -1519,25 +1520,25 @@ export default function ProfileTab({
                     return (
                       <div
                         key={log.id}
-                        className="bg-[#12121a] rounded-2xl border border-white/10 shadow-sm overflow-hidden transition-all animate-fade-in text-white"
+                        className="bg-surface rounded-lg border border-border  overflow-hidden transition-all animate-fade-in text-text-primary"
                       >
-                        <div className="p-5 flex items-center justify-between gap-4 hover:bg-white/5 transition-colors">
+                        <div className="p-5 flex items-center justify-between gap-4 hover:bg-surface-subtle transition-colors">
                           <div className="flex items-center gap-4">
-                            <div className="w-10 h-10 rounded-xl bg-accent-purple/15 border border-accent-purple/30 flex items-center justify-center text-accent-purple text-lg shrink-0">
+                            <div className="w-10 h-10 rounded-md bg-accent-purple/15 border border-accent-purple/30 flex items-center justify-center text-accent-purple text-lg shrink-0">
                               🍏
                             </div>
                             <div>
                               <span className="text-[10px] text-accent-purple uppercase tracking-wider font-extrabold block">
                                 Meal Logged · {log.type}
                               </span>
-                              <h4 className="font-heading font-bold text-white text-base mt-0.5">{log.name}</h4>
-                              <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#6a6a80] mt-1 items-center">
-                                <span className="flex items-center gap-1 font-semibold text-[#a0a0b8]">
+                              <h4 className="font-semibold text-text-primary text-base mt-0.5">{log.name}</h4>
+                              <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-text-muted mt-1 items-center">
+                                <span className="flex items-center gap-1 font-semibold text-text-secondary">
                                   <Calendar className="w-3.5 h-3.5" />
                                   {formatDate(log.loggedAt)}
                                 </span>
                                 <span>·</span>
-                                <span className="font-bold text-[#ededed]">{log.calories} kcal</span>
+                                <span className="font-bold text-text-primary">{log.calories} kcal</span>
                                 <span>·</span>
                                 <span>P: {log.protein}g</span>
                                 <span>·</span>
@@ -1551,7 +1552,7 @@ export default function ProfileTab({
                           <div className="flex items-center gap-2">
                             <button
                               onClick={(e) => handleDeleteMealLog(log.id, e)}
-                              className="p-2 rounded-lg bg-[#161624] text-[#a0a0b8] hover:bg-accent-rose/10 hover:text-accent-rose border border-white/10 transition-colors cursor-pointer"
+                              className="p-2 rounded-lg bg-surface-subtle text-text-secondary hover:bg-accent-rose/10 hover:text-accent-rose border border-border transition-colors cursor-pointer"
                               title="Delete Meal Log"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -1564,12 +1565,12 @@ export default function ProfileTab({
                 })}
               </div>
             ) : (
-              <div className="bg-[#12121a] rounded-2xl p-12 text-center border border-white/10 shadow-sm space-y-4 text-white">
-                <div className="w-14 h-14 rounded-2xl bg-[#161624] border border-white/10 flex items-center justify-center text-2xl mx-auto shadow-inner">
+              <div className="bg-surface rounded-lg p-12 text-center border border-border  space-y-4 text-text-primary">
+                <div className="w-14 h-14 rounded-lg bg-surface-subtle border border-border flex items-center justify-center text-2xl mx-auto ">
                   ⌚
                 </div>
-                <h3 className="font-heading font-bold text-white text-base">No {logFilter === 'all' ? 'Logs' : logFilter === 'workout' ? 'Workouts' : 'Meals'} Found</h3>
-                <p className="text-[#a0a0b8] text-xs max-w-xs mx-auto mb-2">
+                <h3 className="font-semibold text-text-primary text-base">No {logFilter === 'all' ? 'Logs' : logFilter === 'workout' ? 'Workouts' : 'Meals'} Found</h3>
+                <p className="text-text-secondary text-xs max-w-xs mx-auto mb-2">
                   {logFilter === 'all' && 'Completed sessions in the tracker, manual workouts, or logged meals will appear in this timeline.'}
                   {logFilter === 'workout' && 'Completed sessions in the tracker or manual workouts will appear in this timeline.'}
                   {logFilter === 'meal' && 'Logged nutritional meals will appear in this timeline.'}
@@ -1577,7 +1578,7 @@ export default function ProfileTab({
                 {logFilter !== 'meal' && (
                   <button
                     onClick={() => setIsAddModalOpen(true)}
-                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-accent-indigo via-accent-purple to-accent-cyan text-white text-xs font-bold shadow hover:opacity-90 transition-all flex items-center gap-1.5 cursor-pointer mx-auto"
+                    className="px-4 py-2 rounded-md bg-accent text-text-primary text-xs font-bold shadow hover:opacity-90 transition-all flex items-center gap-1.5 cursor-pointer mx-auto"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Log Workout Manually
@@ -1598,12 +1599,12 @@ export default function ProfileTab({
             />
 
             {isAddMealOpen && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in text-[#1e1f22]">
-                <div className="relative w-full max-w-md rounded-2xl bg-white border border-gray-150 p-6 shadow-2xl animate-scale-up text-left">
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60  animate-fade-in text-[#1e1f22]">
+                <div className="relative w-full max-w-md rounded-lg bg-white border border-gray-150 p-6 animate-scale-up text-left">
                   
                   {/* Header */}
                   <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-4">
-                    <h3 className="font-heading font-black text-lg text-[#1e1f22] flex items-center gap-2">
+                    <h3 className="font-semibold text-lg text-[#1e1f22] flex items-center gap-2">
                       <span>🍏</span> Log a Meal
                     </h3>
                     <button
@@ -1624,7 +1625,7 @@ export default function ProfileTab({
                         id="meal-type"
                         value={mealType}
                         onChange={(e) => setMealType(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:border-accent-purple cursor-pointer text-[#1e1f22]"
+                        className="w-full px-3 py-2 rounded-md bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:border-accent-purple cursor-pointer text-[#1e1f22]"
                       >
                         <option value="Breakfast">Breakfast</option>
                         <option value="Lunch">Lunch</option>
@@ -1642,7 +1643,7 @@ export default function ProfileTab({
                         placeholder="e.g. Oatmeal with fruit"
                         value={mealName}
                         onChange={(e) => setMealName(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:border-accent-purple text-[#1e1f22]"
+                        className="w-full px-3 py-2 rounded-md bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:border-accent-purple text-[#1e1f22]"
                         required
                       />
                     </div>
@@ -1656,7 +1657,7 @@ export default function ProfileTab({
                         placeholder="e.g. 350"
                         value={mealCalories}
                         onChange={(e) => setMealCalories(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:border-accent-purple text-[#1e1f22]"
+                        className="w-full px-3 py-2 rounded-md bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:border-accent-purple text-[#1e1f22]"
                         required
                       />
                     </div>
@@ -1673,7 +1674,7 @@ export default function ProfileTab({
                           placeholder="e.g. 15"
                           value={mealProtein}
                           onChange={(e) => setMealProtein(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:border-accent-purple text-[#1e1f22]"
+                          className="w-full px-3 py-2 rounded-md bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:border-accent-purple text-[#1e1f22]"
                         />
                       </div>
 
@@ -1686,7 +1687,7 @@ export default function ProfileTab({
                           placeholder="e.g. 50"
                           value={mealCarbs}
                           onChange={(e) => setMealCarbs(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:border-accent-purple text-[#1e1f22]"
+                          className="w-full px-3 py-2 rounded-md bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:border-accent-purple text-[#1e1f22]"
                         />
                       </div>
 
@@ -1699,7 +1700,7 @@ export default function ProfileTab({
                           placeholder="e.g. 8"
                           value={mealFats}
                           onChange={(e) => setMealFats(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:border-accent-purple text-[#1e1f22]"
+                          className="w-full px-3 py-2 rounded-md bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:border-accent-purple text-[#1e1f22]"
                         />
                       </div>
 
@@ -1710,13 +1711,13 @@ export default function ProfileTab({
                       <button
                         type="button"
                         onClick={() => setIsAddMealOpen(false)}
-                        className="flex-1 py-2.5 rounded-xl border border-gray-200 hover:bg-gray-50 font-bold text-xs transition-colors cursor-pointer text-center text-[#1e1f22]"
+                        className="flex-1 py-2.5 rounded-md border border-gray-200 hover:bg-gray-50 font-bold text-xs transition-colors cursor-pointer text-center text-[#1e1f22]"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
-                        className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-accent-indigo via-accent-purple to-accent-cyan text-[#ededed] font-extrabold text-xs shadow hover:opacity-90 transition-all cursor-pointer text-center text-white"
+                        className="flex-1 py-2.5 rounded-md bg-accent text-text-primary font-extrabold text-xs shadow hover:opacity-90 transition-all cursor-pointer text-center text-text-primary"
                       >
                         Save Meal
                       </button>
@@ -1736,8 +1737,8 @@ export default function ProfileTab({
             
             {/* General metrics inputs */}
             <form onSubmit={handleSubmit} className="lg:col-span-7 space-y-6">
-              <div className="bg-[#12121a] rounded-2xl p-6 space-y-6 shadow-sm border border-white/10 text-white">
-                <h3 className="font-heading font-bold text-lg text-[#ededed] border-b border-white/10 pb-3 flex items-center gap-2">
+              <div className="bg-surface rounded-lg p-6 space-y-6  border border-border text-text-primary">
+                <h3 className="font-semibold text-lg text-text-primary border-b border-border pb-3 flex items-center gap-2">
                   <User className="w-5 h-5 text-accent-purple" />
                   Physiological & Setup Metrics
                 </h3>
@@ -1745,7 +1746,7 @@ export default function ProfileTab({
                 <div className="grid grid-cols-2 gap-4">
                   {/* Age */}
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-[#a0a0b8]" htmlFor="profile-age">
+                    <label className="text-xs font-semibold text-text-secondary" htmlFor="profile-age">
                       Age (years)
                     </label>
                     <input
@@ -1754,31 +1755,31 @@ export default function ProfileTab({
                       placeholder="e.g. 28"
                       value={age}
                       onChange={(e) => setAge(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#161624] border border-white/10 text-white placeholder-[#6a6a80] focus:outline-none focus:border-accent-purple transition-colors text-sm"
+                      className="w-full px-4 py-2.5 rounded-md bg-surface-subtle border border-border text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple transition-colors text-sm"
                       required
                     />
                   </div>
 
                   {/* Gender */}
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-[#a0a0b8]" htmlFor="profile-gender">
+                    <label className="text-xs font-semibold text-text-secondary" htmlFor="profile-gender">
                       Gender
                     </label>
                     <select
                       id="profile-gender"
                       value={gender}
                       onChange={(e) => setGender(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#161624] border border-white/10 text-white focus:outline-none focus:border-accent-purple transition-colors cursor-pointer text-sm"
+                      className="w-full px-4 py-2.5 rounded-md bg-surface-subtle border border-border text-text-primary focus:outline-none focus:border-accent-purple transition-colors cursor-pointer text-sm"
                     >
-                      <option value="male" className="bg-[#12121a] text-white">Male</option>
-                      <option value="female" className="bg-[#12121a] text-white">Female</option>
-                      <option value="other" className="bg-[#12121a] text-white">Non-binary / Other</option>
+                      <option value="male" className="bg-surface text-text-primary">Male</option>
+                      <option value="female" className="bg-surface text-text-primary">Female</option>
+                      <option value="other" className="bg-surface text-text-primary">Non-binary / Other</option>
                     </select>
                   </div>
 
                   {/* Weight */}
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-[#a0a0b8]" htmlFor="profile-weight">
+                    <label className="text-xs font-semibold text-text-secondary" htmlFor="profile-weight">
                       Current Weight (kg)
                     </label>
                     <input
@@ -1788,14 +1789,14 @@ export default function ProfileTab({
                       placeholder="e.g. 75"
                       value={weight}
                       onChange={(e) => setWeight(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#161624] border border-white/10 text-white placeholder-[#6a6a80] focus:outline-none focus:border-accent-purple transition-colors text-sm"
+                      className="w-full px-4 py-2.5 rounded-md bg-surface-subtle border border-border text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple transition-colors text-sm"
                       required
                     />
                   </div>
 
                   {/* Height */}
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-[#a0a0b8]" htmlFor="profile-height">
+                    <label className="text-xs font-semibold text-text-secondary" htmlFor="profile-height">
                       Height (cm)
                     </label>
                     <input
@@ -1804,14 +1805,14 @@ export default function ProfileTab({
                       placeholder="e.g. 178"
                       value={height}
                       onChange={(e) => setHeight(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#161624] border border-white/10 text-white placeholder-[#6a6a80] focus:outline-none focus:border-accent-purple transition-colors text-sm"
+                      className="w-full px-4 py-2.5 rounded-md bg-surface-subtle border border-border text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple transition-colors text-sm"
                       required
                     />
                   </div>
 
                   {/* Target Weight */}
                   <div className="space-y-2 col-span-2">
-                    <label className="text-xs font-semibold text-[#a0a0b8]" htmlFor="profile-target-weight">
+                    <label className="text-xs font-semibold text-text-secondary" htmlFor="profile-target-weight">
                       Target Weight (kg)
                     </label>
                     <input
@@ -1821,7 +1822,7 @@ export default function ProfileTab({
                       placeholder="e.g. 70"
                       value={targetWeight}
                       onChange={(e) => setTargetWeight(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#161624] border border-white/10 text-white placeholder-[#6a6a80] focus:outline-none focus:border-accent-purple transition-colors text-sm"
+                      className="w-full px-4 py-2.5 rounded-md bg-surface-subtle border border-border text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple transition-colors text-sm"
                       required
                     />
                   </div>
@@ -1829,82 +1830,82 @@ export default function ProfileTab({
 
                 {/* Goal Select */}
                 <div className="space-y-2">
-                  <label className="text-xs font-semibold text-[#a0a0b8]" htmlFor="profile-goal">
+                  <label className="text-xs font-semibold text-text-secondary" htmlFor="profile-goal">
                     Training Goal
                   </label>
                   <select
                     id="profile-goal"
                     value={goal}
                     onChange={(e) => setGoal(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#161624] border border-white/10 text-white focus:outline-none focus:border-accent-purple transition-colors cursor-pointer text-sm"
+                    className="w-full px-4 py-2.5 rounded-md bg-surface-subtle border border-border text-text-primary focus:outline-none focus:border-accent-purple transition-colors cursor-pointer text-sm"
                   >
-                    <option value="hypertrophy" className="bg-[#12121a] text-white">Hypertrophy (Muscle Growth)</option>
-                    <option value="strength" className="bg-[#12121a] text-white">Strength (Max Power)</option>
-                    <option value="endurance" className="bg-[#12121a] text-white">Endurance (Stamina)</option>
-                    <option value="fat-loss" className="bg-[#12121a] text-white">Fat Loss (Definition)</option>
-                    <option value="powerlifting" className="bg-[#12121a] text-white">Powerlifting (Max Strength)</option>
-                    <option value="cardio-conditioning" className="bg-[#12121a] text-white">Cardio / Conditioning</option>
-                    <option value="mobility-flexibility" className="bg-[#12121a] text-white">Mobility / Flexibility</option>
+                    <option value="hypertrophy" className="bg-surface text-text-primary">Hypertrophy (Muscle Growth)</option>
+                    <option value="strength" className="bg-surface text-text-primary">Strength (Max Power)</option>
+                    <option value="endurance" className="bg-surface text-text-primary">Endurance (Stamina)</option>
+                    <option value="fat-loss" className="bg-surface text-text-primary">Fat Loss (Definition)</option>
+                    <option value="powerlifting" className="bg-surface text-text-primary">Powerlifting (Max Strength)</option>
+                    <option value="cardio-conditioning" className="bg-surface text-text-primary">Cardio / Conditioning</option>
+                    <option value="mobility-flexibility" className="bg-surface text-text-primary">Mobility / Flexibility</option>
                   </select>
                 </div>
 
                 {/* Fitness Level */}
                 <div className="space-y-2">
-                  <label className="text-xs font-semibold text-[#a0a0b8]" htmlFor="profile-level">
+                  <label className="text-xs font-semibold text-text-secondary" htmlFor="profile-level">
                     Fitness Level
                   </label>
                   <select
                     id="profile-level"
                     value={fitnessLevel}
                     onChange={(e) => setFitnessLevel(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#161624] border border-white/10 text-white focus:outline-none focus:border-accent-purple transition-colors cursor-pointer text-sm"
+                    className="w-full px-4 py-2.5 rounded-md bg-surface-subtle border border-border text-text-primary focus:outline-none focus:border-accent-purple transition-colors cursor-pointer text-sm"
                   >
-                    <option value="beginner" className="bg-[#12121a] text-white">Beginner (Just starting)</option>
-                    <option value="intermediate" className="bg-[#12121a] text-white">Intermediate (Some experience)</option>
-                    <option value="advanced" className="bg-[#12121a] text-white">Advanced (Consistent training)</option>
+                    <option value="beginner" className="bg-surface text-text-primary">Beginner (Just starting)</option>
+                    <option value="intermediate" className="bg-surface text-text-primary">Intermediate (Some experience)</option>
+                    <option value="advanced" className="bg-surface text-text-primary">Advanced (Consistent training)</option>
                   </select>
                 </div>
 
                 {/* Preferred Equipment Setup */}
                 <div className="space-y-2">
-                  <label className="text-xs font-semibold text-[#a0a0b8]" htmlFor="profile-equipment">
+                  <label className="text-xs font-semibold text-text-secondary" htmlFor="profile-equipment">
                     Preferred Equipment Setup
                   </label>
                   <select
                     id="profile-equipment"
                     value={equipment}
                     onChange={(e) => setEquipment(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#161624] border border-white/10 text-white focus:outline-none focus:border-accent-purple transition-colors cursor-pointer text-sm"
+                    className="w-full px-4 py-2.5 rounded-md bg-surface-subtle border border-border text-text-primary focus:outline-none focus:border-accent-purple transition-colors cursor-pointer text-sm"
                   >
-                    <option value="Full Gym" className="bg-[#12121a] text-white">Full Gym Equipment</option>
-                    <option value="Dumbbells Only" className="bg-[#12121a] text-white">Dumbbells Only</option>
-                    <option value="Kettlebells Only" className="bg-[#12121a] text-white">Kettlebells Only</option>
-                    <option value="Bodyweight Only" className="bg-[#12121a] text-white">Bodyweight Only</option>
+                    <option value="Full Gym" className="bg-surface text-text-primary">Full Gym Equipment</option>
+                    <option value="Dumbbells Only" className="bg-surface text-text-primary">Dumbbells Only</option>
+                    <option value="Kettlebells Only" className="bg-surface text-text-primary">Kettlebells Only</option>
+                    <option value="Bodyweight Only" className="bg-surface text-text-primary">Bodyweight Only</option>
                   </select>
                 </div>
 
                 {/* Weekly Frequency */}
                 <div className="space-y-2">
-                  <label className="text-xs font-semibold text-[#a0a0b8]" htmlFor="profile-frequency">
+                  <label className="text-xs font-semibold text-text-secondary" htmlFor="profile-frequency">
                     Weekly Training Days
                   </label>
                   <select
                     id="profile-frequency"
                     value={frequency}
                     onChange={(e) => setFrequency(parseInt(e.target.value))}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#161624] border border-white/10 text-white focus:outline-none focus:border-accent-purple transition-colors cursor-pointer text-sm"
+                    className="w-full px-4 py-2.5 rounded-md bg-surface-subtle border border-border text-text-primary focus:outline-none focus:border-accent-purple transition-colors cursor-pointer text-sm"
                   >
-                    <option value="2" className="bg-[#12121a] text-white">2 Days / week</option>
-                    <option value="3" className="bg-[#12121a] text-white">3 Days / week</option>
-                    <option value="4" className="bg-[#12121a] text-white">4 Days / week</option>
-                    <option value="5" className="bg-[#12121a] text-white">5 Days / week</option>
-                    <option value="6" className="bg-[#12121a] text-white">6 Days / week</option>
+                    <option value="2" className="bg-surface text-text-primary">2 Days / week</option>
+                    <option value="3" className="bg-surface text-text-primary">3 Days / week</option>
+                    <option value="4" className="bg-surface text-text-primary">4 Days / week</option>
+                    <option value="5" className="bg-surface text-text-primary">5 Days / week</option>
+                    <option value="6" className="bg-surface text-text-primary">6 Days / week</option>
                   </select>
                 </div>
 
                 {/* Injuries & Constraints */}
                 <div className="space-y-2">
-                  <label className="text-xs font-semibold text-[#a0a0b8]">
+                  <label className="text-xs font-semibold text-text-secondary">
                     Injuries / Pain Barriers
                   </label>
                   <div className="flex flex-wrap gap-2">
@@ -1920,7 +1921,7 @@ export default function ProfileTab({
                           className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                             active
                               ? 'bg-accent-rose/20 border-accent-rose text-accent-rose font-bold'
-                              : 'bg-[#161624] border-white/10 text-[#a0a0b8] hover:bg-white/5 hover:text-white'
+                              : 'bg-surface-subtle border-border text-text-secondary hover:bg-surface-subtle hover:text-text-primary'
                           }`}
                         >
                           {inj}
@@ -1933,13 +1934,13 @@ export default function ProfileTab({
                     placeholder="Other specific injuries..."
                     value={customInjury}
                     onChange={(e) => setCustomInjury(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#161624] border border-white/10 text-white focus:outline-none focus:border-accent-purple transition-colors text-xs placeholder-[#6a6a80]"
+                    className="w-full px-4 py-2.5 rounded-md bg-surface-subtle border border-border text-text-primary focus:outline-none focus:border-accent-purple transition-colors text-xs placeholder:text-text-muted"
                   />
                 </div>
 
                 {/* Target Focus Muscles */}
                 <div className="space-y-2">
-                  <label className="text-xs font-semibold text-[#a0a0b8]">
+                  <label className="text-xs font-semibold text-text-secondary">
                     Prioritized Muscle Groups
                   </label>
                   <div className="flex flex-wrap gap-2">
@@ -1955,7 +1956,7 @@ export default function ProfileTab({
                           className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                             active
                               ? 'bg-accent-emerald/20 border-accent-emerald text-accent-emerald font-bold'
-                              : 'bg-[#161624] border-white/10 text-[#a0a0b8] hover:bg-white/5'
+                              : 'bg-surface-subtle border-border text-text-secondary hover:bg-surface-subtle'
                           }`}
                         >
                           {muscle}
@@ -1969,7 +1970,7 @@ export default function ProfileTab({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-accent-indigo to-accent-purple hover:opacity-90 font-bold text-white shadow-lg shadow-accent-purple/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full py-3.5 rounded-md bg-accent hover:opacity-90 font-bold text-text-primary  transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   <Save className="w-4 h-4" />
                   {saving ? 'Saving stats...' : 'Save Profile Metrics'}
@@ -1981,20 +1982,20 @@ export default function ProfileTab({
             <div className="lg:col-span-5 space-y-6">
               
               {/* App Theme Selection Card */}
-              <div className="bg-[#12121a] rounded-2xl p-6 border border-white/10 shadow-sm flex flex-col gap-4 hover:border-white/20 transition-colors animate-fade-in text-left">
+              <div className="bg-surface rounded-lg p-6 border border-border  flex flex-col gap-4 hover:border-border transition-colors animate-fade-in text-left">
                 <div className="flex gap-3 items-center">
-                  <div className="w-10 h-10 rounded-xl bg-accent-indigo/10 border border-accent-indigo/20 flex items-center justify-center text-accent-indigo text-xl shrink-0">
+                  <div className="w-10 h-10 rounded-md bg-accent-indigo/10 border border-accent-indigo/20 flex items-center justify-center text-accent-indigo text-xl shrink-0">
                     🎨
                   </div>
                   <div className="text-left">
-                    <h4 className="font-heading font-bold text-white text-sm">Appearance</h4>
-                    <p className="text-[11px] text-[#a0a0b8] mt-0.5 leading-normal font-semibold">
+                    <h4 className="font-semibold text-text-primary text-sm">Appearance</h4>
+                    <p className="text-[11px] text-text-secondary mt-0.5 leading-normal font-semibold">
                       Customize how ForgeFit looks on your device.
                     </p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 bg-[#161624] p-1 rounded-xl border border-white/10">
+                <div className="grid grid-cols-3 gap-2 bg-surface-subtle p-1 rounded-md border border-border">
                   {[
                     { val: 'light', label: 'Light', icon: '☀️' },
                     { val: 'dark', label: 'Dark', icon: '🌙' },
@@ -2008,8 +2009,8 @@ export default function ProfileTab({
                         onClick={() => onChangeTheme(val)}
                         className={`py-2.5 px-2 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                           active
-                            ? 'bg-[#12121a] text-white shadow-sm border border-white/20'
-                            : 'text-[#a0a0b8] hover:text-white hover:bg-white/5 border border-transparent'
+                            ? 'bg-surface text-text-primary  border border-border'
+                            : 'text-text-secondary hover:text-text-primary hover:bg-surface-subtle border border-transparent'
                         }`}
                       >
                         <span>{icon}</span>
@@ -2021,15 +2022,15 @@ export default function ProfileTab({
               </div>
 
               {/* Daily Motivation Setup */}
-              <div className="bg-[#12121a] rounded-2xl p-6 border border-white/10 shadow-sm flex flex-col gap-4 hover:border-white/20 transition-colors animate-fade-in">
+              <div className="bg-surface rounded-lg p-6 border border-border  flex flex-col gap-4 hover:border-border transition-colors animate-fade-in">
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex gap-3 items-center">
-                    <div className="w-10 h-10 rounded-xl bg-accent-purple/10 border border-accent-purple/20 flex items-center justify-center text-accent-purple text-xl shrink-0">
+                    <div className="w-10 h-10 rounded-md bg-accent-purple/10 border border-accent-purple/20 flex items-center justify-center text-accent-purple text-xl shrink-0">
                       🔔
                     </div>
                     <div className="text-left">
-                      <h4 className="font-heading font-bold text-white text-sm">Motivational Reminders</h4>
-                      <p className="text-[11px] text-[#a0a0b8] mt-0.5 leading-normal">
+                      <h4 className="font-semibold text-text-primary text-sm">Motivational Reminders</h4>
+                      <p className="text-[11px] text-text-secondary mt-0.5 leading-normal">
                         Get multiple reminders throughout the day to stay active.
                       </p>
                     </div>
@@ -2042,13 +2043,13 @@ export default function ProfileTab({
                       onChange={onToggleMotivation}
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-gray-200 border border-gray-300 peer-focus:outline-none rounded-full peer peer-checked:bg-gradient-to-r peer-checked:from-accent-indigo peer-checked:to-accent-purple peer-checked:border-transparent transition-all duration-300 relative after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:shadow-sm after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                    <div className="w-11 h-6 bg-gray-200 border border-gray-300 peer-focus:outline-none rounded-full peer peer-checked:bg-accent peer-checked:from-accent-indigo peer-checked:to-accent-purple peer-checked:border-transparent transition-all duration-300 relative after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after: after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
                   </label>
                 </div>
 
                 {motivationEnabled && (
-                  <div className="border-t border-white/10 pt-4 space-y-3">
-                    <span className="text-[10px] text-[#6a6a80] font-bold uppercase tracking-wider block text-left">
+                  <div className="border-t border-border pt-4 space-y-3">
+                    <span className="text-[10px] text-text-muted font-bold uppercase tracking-wider block text-left">
                       Trigger Times
                     </span>
                     <div className="grid grid-cols-5 gap-2">
@@ -2065,10 +2066,10 @@ export default function ProfileTab({
                             key={hour}
                             type="button"
                             onClick={() => onToggleHour(hour)}
-                            className={`py-2 px-1 rounded-xl text-[10px] font-semibold border flex flex-col items-center gap-1 transition-all cursor-pointer ${
+                            className={`py-2 px-1 rounded-md text-[10px] font-semibold border flex flex-col items-center gap-1 transition-all cursor-pointer ${
                               active
-                                ? 'bg-accent-purple/20 border-accent-purple text-white shadow-md'
-                                : 'bg-[#161624] border-white/10 text-[#a0a0b8] hover:bg-white/5 hover:text-white'
+                                ? 'bg-accent-purple/20 border-accent-purple text-text-primary '
+                                : 'bg-surface-subtle border-border text-text-secondary hover:bg-surface-subtle hover:text-text-primary'
                             }`}
                           >
                             <span className="text-xs">{icon}</span>
@@ -2082,15 +2083,15 @@ export default function ProfileTab({
               </div>
 
               {/* Meal Logging Reminders */}
-              <div className="bg-[#12121a] rounded-2xl p-6 border border-white/10 shadow-sm flex flex-col gap-4 hover:border-white/20 transition-colors animate-fade-in text-left">
+              <div className="bg-surface rounded-lg p-6 border border-border  flex flex-col gap-4 hover:border-border transition-colors animate-fade-in text-left">
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex gap-3 items-center">
-                    <div className="w-10 h-10 rounded-xl bg-accent-emerald/10 border border-accent-emerald/20 flex items-center justify-center text-accent-emerald text-xl shrink-0">
+                    <div className="w-10 h-10 rounded-md bg-accent-emerald/10 border border-accent-emerald/20 flex items-center justify-center text-accent-emerald text-xl shrink-0">
                       🥗
                     </div>
                     <div className="text-left">
-                      <h4 className="font-heading font-bold text-white text-sm">Meal Log Reminders</h4>
-                      <p className="text-[11px] text-[#a0a0b8] mt-0.5 leading-normal font-semibold">
+                      <h4 className="font-semibold text-text-primary text-sm">Meal Log Reminders</h4>
+                      <p className="text-[11px] text-text-secondary mt-0.5 leading-normal font-semibold">
                         Get notified to log your meals and track calories on time.
                       </p>
                     </div>
@@ -2103,20 +2104,20 @@ export default function ProfileTab({
                       onChange={onToggleMealReminders}
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-gray-200 border border-gray-300 peer-focus:outline-none rounded-full peer peer-checked:bg-gradient-to-r peer-checked:from-accent-indigo peer-checked:to-accent-purple peer-checked:border-transparent transition-all duration-300 relative after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:shadow-sm after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                    <div className="w-11 h-6 bg-gray-200 border border-gray-300 peer-focus:outline-none rounded-full peer peer-checked:bg-accent peer-checked:from-accent-indigo peer-checked:to-accent-purple peer-checked:border-transparent transition-all duration-300 relative after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after: after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
                   </label>
                 </div>
               </div>
 
               {/* Offline Data & Cloud Sync */}
-              <div className="bg-[#12121a] rounded-2xl p-6 border border-white/10 shadow-sm flex flex-col gap-4 hover:border-white/20 transition-colors animate-fade-in text-left">
+              <div className="bg-surface rounded-lg p-6 border border-border  flex flex-col gap-4 hover:border-border transition-colors animate-fade-in text-left">
                 <div className="flex gap-3 items-center">
-                  <div className="w-10 h-10 rounded-xl bg-accent-cyan/10 border border-accent-cyan/20 flex items-center justify-center text-accent-cyan text-xl shrink-0">
+                  <div className="w-10 h-10 rounded-md bg-accent-cyan/10 border border-accent-cyan/20 flex items-center justify-center text-accent-cyan text-xl shrink-0">
                     <RefreshCw className="w-5 h-5 text-accent-cyan" />
                   </div>
                   <div className="text-left">
-                    <h4 className="font-heading font-bold text-white text-sm">Offline Data & Cloud Sync</h4>
-                    <p className="text-[11px] text-[#a0a0b8] mt-0.5 leading-normal font-semibold">
+                    <h4 className="font-semibold text-text-primary text-sm">Offline Data & Cloud Sync</h4>
+                    <p className="text-[11px] text-text-secondary mt-0.5 leading-normal font-semibold">
                       Sync local offline workouts, routines, custom exercises, and logs to your cloud database.
                     </p>
                   </div>
@@ -2125,7 +2126,7 @@ export default function ProfileTab({
                 <button
                   type="button"
                   onClick={onSyncData}
-                  className="w-full py-3 px-4 rounded-xl bg-accent-cyan/10 hover:bg-accent-cyan/20 border border-accent-cyan/30 text-accent-cyan font-black text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                  className="w-full py-3 px-4 rounded-md bg-accent-cyan/10 hover:bg-accent-cyan/20 border border-accent-cyan/30 text-accent-cyan font-black text-xs transition-all flex items-center justify-center gap-2 cursor-pointer "
                 >
                   <RefreshCw className="w-4 h-4 text-accent-cyan" />
                   <span>Sync Local Data Now</span>
@@ -2133,8 +2134,8 @@ export default function ProfileTab({
               </div>
 
               {/* Account Management Card */}
-              <div className="bg-[#12121a] rounded-2xl p-6 border border-white/10 shadow-sm space-y-5 text-left animate-fade-in">
-                <h3 className="font-heading font-black text-lg text-white flex items-center gap-2 pb-3 border-b border-white/10">
+              <div className="bg-surface rounded-lg p-6 border border-border  space-y-5 text-left animate-fade-in">
+                <h3 className="font-semibold text-lg text-text-primary flex items-center gap-2 pb-3 border-b border-border">
                   <Settings className="w-5 h-5 text-accent-purple" />
                   Account Settings
                 </h3>
@@ -2142,25 +2143,25 @@ export default function ProfileTab({
                 <div className="space-y-3.5">
                   <button
                     onClick={handleLogoutClick}
-                    className="w-full py-3 px-4 rounded-xl border border-white/10 hover:bg-white/5 text-[#a0a0b8] hover:text-white font-extrabold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                    className="w-full py-3 px-4 rounded-md border border-border hover:bg-surface-subtle text-text-secondary hover:text-text-primary font-extrabold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer "
                   >
                     <span>🚪</span> Sign Out of Account
                   </button>
                 </div>
 
                 {/* Danger Zone Section */}
-                <div className="border border-red-500/30 rounded-2xl p-4 bg-red-500/5 space-y-3">
+                <div className="border border-red-500/30 rounded-lg p-4 bg-red-500/5 space-y-3">
                   <span className="text-[10px] text-accent-rose font-black uppercase tracking-wider block font-heading">
                     ⚠️ Danger Zone
                   </span>
-                  <p className="text-[11px] text-[#a0a0b8] font-semibold leading-normal">
+                  <p className="text-[11px] text-text-secondary font-semibold leading-normal">
                     Permanently delete your account and all associated workouts, routines, and tracking history. This action is irreversible.
                   </p>
                   
                   {isDeletingAccount ? (
                     <div className="space-y-3 pt-1 animate-fade-in">
-                      <label htmlFor="confirm-email-input" className="text-[10px] font-bold text-[#a0a0b8] block">
-                        To confirm deletion, please enter your email address (<strong className="text-white select-all">{user?.email}</strong>):
+                      <label htmlFor="confirm-email-input" className="text-[10px] font-bold text-text-secondary block">
+                        To confirm deletion, please enter your email address (<strong className="text-text-primary select-all">{user?.email}</strong>):
                       </label>
                       <input
                         id="confirm-email-input"
@@ -2168,19 +2169,19 @@ export default function ProfileTab({
                         placeholder="your-email@example.com"
                         value={confirmEmail}
                         onChange={(e) => setConfirmEmail(e.target.value)}
-                        className="w-full px-3 py-2.5 text-xs font-semibold bg-[#161624] border border-red-500/30 rounded-xl focus:border-red-500 focus:outline-none text-white"
+                        className="w-full px-3 py-2.5 text-xs font-semibold bg-surface-subtle border border-red-500/30 rounded-md focus:border-red-500 focus:outline-none text-text-primary"
                       />
                       <div className="flex gap-2">
                         <button
                           onClick={() => { setIsDeletingAccount(false); setConfirmEmail(''); }}
-                          className="flex-1 py-2 px-3 rounded-lg border border-white/10 hover:bg-white/5 text-[#a0a0b8] font-bold text-[10px] transition-all cursor-pointer shadow-sm"
+                          className="flex-1 py-2 px-3 rounded-lg border border-border hover:bg-surface-subtle text-text-secondary font-bold text-[10px] transition-all cursor-pointer "
                         >
                           Cancel
                         </button>
                         <button
                           onClick={handleConfirmDeleteClick}
                           disabled={confirmEmail !== user?.email}
-                          className="flex-1 py-2 px-3 rounded-lg bg-accent-rose hover:opacity-90 disabled:opacity-50 text-[#ededed] font-extrabold text-[10px] transition-all cursor-pointer shadow"
+                          className="flex-1 py-2 px-3 rounded-lg bg-accent-rose hover:opacity-90 disabled:opacity-50 text-text-primary font-extrabold text-[10px] transition-all cursor-pointer shadow"
                         >
                           Delete Account
                         </button>
@@ -2189,7 +2190,7 @@ export default function ProfileTab({
                   ) : (
                     <button
                       onClick={() => setIsDeletingAccount(true)}
-                      className="w-full py-2.5 px-4 rounded-xl bg-accent-rose/10 hover:bg-accent-rose/20 text-accent-rose border border-accent-rose/20 hover:border-accent-rose/30 font-extrabold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer animate-fade-in"
+                      className="w-full py-2.5 px-4 rounded-md bg-accent-rose/10 hover:bg-accent-rose/20 text-accent-rose border border-accent-rose/20 hover:border-accent-rose/30 font-extrabold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer animate-fade-in"
                     >
                       <Trash2 className="w-4 h-4" /> Delete Account Permanently
                     </button>
@@ -2198,20 +2199,20 @@ export default function ProfileTab({
               </div>
 
               {/* Stats info card */}
-              <div className="bg-[#12121a] rounded-2xl p-6 border border-white/10 shadow-sm space-y-4">
-                <h3 className="font-heading font-black text-lg text-white flex items-center gap-2 pb-3 border-b border-white/10">
+              <div className="bg-surface rounded-lg p-6 border border-border  space-y-4">
+                <h3 className="font-semibold text-lg text-text-primary flex items-center gap-2 pb-3 border-b border-border">
                   <HelpCircle className="w-5 h-5 text-accent-cyan" />
                   Why update stats?
                 </h3>
                 
-                <div className="space-y-3 text-xs text-[#a0a0b8] leading-relaxed">
+                <div className="space-y-3 text-xs text-text-secondary leading-relaxed">
                   <p>
                     Your biological measurements dynamically tune the entire ForgeFit experience. 
                   </p>
                   <ul className="list-disc pl-4 space-y-2">
-                    <li><strong className="text-white">AI Recommendations:</strong> Program splits, target weight estimates, and recovery durations automatically scale.</li>
-                    <li><strong className="text-white">Workout Rest Targets:</strong> Users above 50 receive automatically increased recovery margins (an additional 15 seconds) to buffer joints and support muscle rebuilding.</li>
-                    <li><strong className="text-white">Customized Target Volume:</strong> Generated templates use set presets built directly for {fitnessLevel} builders.</li>
+                    <li><strong className="text-text-primary">AI Recommendations:</strong> Program splits, target weight estimates, and recovery durations automatically scale.</li>
+                    <li><strong className="text-text-primary">Workout Rest Targets:</strong> Users above 50 receive automatically increased recovery margins (an additional 15 seconds) to buffer joints and support muscle rebuilding.</li>
+                    <li><strong className="text-text-primary">Customized Target Volume:</strong> Generated templates use set presets built directly for {fitnessLevel} builders.</li>
                   </ul>
                 </div>
               </div>
@@ -2225,17 +2226,17 @@ export default function ProfileTab({
           <div className="space-y-6 animate-fade-in">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-heading font-extrabold text-2xl text-white">Achievements</h3>
+                <h3 className="font-semibold text-2xl text-text-primary">Achievements</h3>
                 <p className="text-text-secondary text-sm mt-1">Unlock badges by completing challenges and reaching milestones</p>
               </div>
               <div className="flex items-center gap-3 text-right">
                 <div>
-                  <span className="font-heading font-extrabold text-2xl text-accent-gold">{achievementsContext.filter(a => a.unlocked).length}</span>
+                  <span className="font-semibold text-2xl text-accent-gold">{achievementsContext.filter(a => a.unlocked).length}</span>
                   <span className="text-text-muted text-xs ml-1">/ {achievementsContext.length}</span>
                 </div>
-                <div className="w-px h-8 bg-white/10 hidden sm:block"></div>
+                <div className="w-px h-8 bg-surface-subtle hidden sm:block"></div>
                 <div className="text-right">
-                  <span className="font-heading font-extrabold text-2xl text-accent-purple">{gamificationContext.xp.toLocaleString()}</span>
+                  <span className="font-semibold text-2xl text-accent-purple">{gamificationContext.xp.toLocaleString()}</span>
                   <span className="text-text-muted text-xs ml-1">Total XP</span>
                 </div>
               </div>
@@ -2247,37 +2248,37 @@ export default function ProfileTab({
                   key={achievement.id}
                   className={`glass-card p-5 relative overflow-hidden transition-all duration-300 ${
                     achievement.unlocked 
-                      ? 'achievement-card-unlocked border-accent-gold/40 bg-gradient-to-br from-accent-gold/10 via-transparent to-accent-amber/10 shadow-md' 
-                      : 'achievement-card-locked border-white/10 bg-white/5'
+                      ? 'achievement-card-unlocked border-accent-gold/40 bg-accent ' 
+                      : 'achievement-card-locked border-border bg-surface-subtle'
                   }`}
                 >
                   {achievement.unlocked ? (
-                    <div className="absolute top-3 right-3 w-6 h-6 rounded-full bg-accent-gold flex items-center justify-center shadow-md">
+                    <div className="absolute top-3 right-3 w-6 h-6 rounded-full bg-accent-gold flex items-center justify-center ">
                       <CheckCircle className="w-4 h-4 text-[#0a0a0f] stroke-[3px]" />
                     </div>
                   ) : (
-                    <div className="absolute top-3 right-3 text-[10px] font-bold text-text-muted flex items-center gap-1 bg-white/10 px-2 py-0.5 rounded-full border border-white/10">
+                    <div className="absolute top-3 right-3 text-[10px] font-bold text-text-muted flex items-center gap-1 bg-surface-subtle px-2 py-0.5 rounded-full border border-border">
                       <Lock className="w-3 h-3" /> Locked
                     </div>
                   )}
 
                   <div className="flex items-start gap-4">
-                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0 ${
+                    <div className={`w-12 h-12 rounded-lg flex items-center justify-center text-xl shrink-0 ${
                       achievement.unlocked 
-                        ? 'bg-gradient-to-br from-accent-gold to-accent-amber text-[#0a0a0f] shadow-md shadow-accent-gold/30' 
-                        : 'bg-white/10 text-text-muted border border-white/10'
+                        ? 'bg-surface-subtle text-[#0a0a0f]  shadow-accent-gold/30' 
+                        : 'bg-surface-subtle text-text-muted border border-border'
                     }`}>
                       {achievement.icon}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className={`font-heading font-extrabold text-sm ${achievement.unlocked ? 'text-white' : 'text-text-secondary'}`}>
+                      <h4 className={`font-semibold text-sm ${achievement.unlocked ? 'text-text-primary' : 'text-text-secondary'}`}>
                         {achievement.name}
                       </h4>
                       <p className={`text-[11px] mt-1 ${achievement.unlocked ? 'text-text-secondary' : 'text-text-muted'}`}>
                         {achievement.description}
                       </p>
                       <div className="flex items-center gap-2 mt-3 flex-wrap">
-                        <span className={`px-2 py-0.5 rounded-full text-[9px] font-black ${achievement.unlocked ? 'bg-accent-gold/20 text-accent-gold' : 'bg-white/10 text-text-muted'}`}>
+                        <span className={`px-2 py-0.5 rounded-full text-[9px] font-black ${achievement.unlocked ? 'bg-accent-gold/20 text-accent-gold' : 'bg-surface-subtle text-text-muted'}`}>
                           {achievement.category.toUpperCase()}
                         </span>
                         {achievement.unlocked && (

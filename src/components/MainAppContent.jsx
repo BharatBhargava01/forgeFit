@@ -196,8 +196,8 @@ export default function MainAppContent({ user, setUser, currentPage, setCurrentP
     const handlePopState = (event) => {
       // 1. If Exit Workout confirmation modal is open, close modal and stay on tracker
       if (exitWorkoutModalOpen) {
-        setExitWorkoutModalOpen(false);
         window.history.pushState({ page: 'tracker', hasWorkout: true }, '', window.location.pathname + '#tracker');
+        setTimeout(() => setExitWorkoutModalOpen(false), 0);
         return;
       }
 
@@ -205,17 +205,17 @@ export default function MainAppContent({ user, setUser, currentPage, setCurrentP
       if (activeWorkout) {
         // Prevent instant tab loss, push state back to keep session intact
         window.history.pushState({ page: currentPage, hasWorkout: true }, '', window.location.pathname + '#' + currentPage);
-        setExitWorkoutModalOpen(true);
+        setTimeout(() => setExitWorkoutModalOpen(true), 0);
         return;
       }
 
       // 3. Close open Auth/Wizard modal if active
       if (authModalOpen) {
-        setAuthModalOpen(false);
+        setTimeout(() => setAuthModalOpen(false), 0);
         return;
       }
       if (wizardOpen) {
-        setWizardOpen(false);
+        setTimeout(() => setWizardOpen(false), 0);
         return;
       }
 
@@ -231,15 +231,15 @@ export default function MainAppContent({ user, setUser, currentPage, setCurrentP
         } else {
           lastBackTapTimeRef.current = now;
           window.history.pushState({ page: rootPage, hasWorkout: false }, '', window.location.pathname + '#' + rootPage);
-          showToast('Press back again to exit ForgeFit 🏋️‍♂️', 'info');
+          setTimeout(() => showToast('Press back again to exit ForgeFit 🏋️‍♂️', 'info'), 0);
           return;
         }
       }
 
-      // 5. Standard Tab Back Navigation
+      // 5. Standard Tab Back Navigation (deferred to avoid updating MainPage while Next.js Router renders)
       const targetPage = event.state?.page || rootPage;
       isNavigatingViaPopStateRef.current = true;
-      setCurrentPage(targetPage);
+      setTimeout(() => setCurrentPage(targetPage), 0);
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -762,148 +762,124 @@ export default function MainAppContent({ user, setUser, currentPage, setCurrentP
   ];
 
   return (
-    <div className={`flex min-h-screen bg-[#0a0a0f] font-sans antialiased text-[#ededed] ${resolvedTheme === 'light' ? 'theme-light' : 'theme-dark'}`}>
+    <div className={`flex min-h-screen bg-background font-sans antialiased text-text-primary ${resolvedTheme === 'light' ? 'theme-light' : 'theme-dark dark'}`}>
       
       {/* Sidebar - Desktop */}
-      <aside className={`dark-sidebar hidden lg:flex flex-col ${sidebarCollapsed ? 'w-20 px-3' : 'w-72 px-6'} bg-[#0a0a0f] text-[#a0a0b8] border-r border-accent-purple/10 py-6 shrink-0 sticky top-0 h-screen z-40 select-none transition-all duration-300 justify-between`}>
-        <div className="space-y-8">
+      <aside className={`hidden lg:flex flex-col ${sidebarCollapsed ? 'w-16 px-2' : 'w-60 px-3'} bg-surface border-r border-border py-4 shrink-0 sticky top-0 h-screen z-40 select-none transition-all duration-150 justify-between`}>
+        <div className="space-y-6">
           
-          {/* Logo Brand & Top Sidebar Toggle Icon */}
-          <div className={`flex items-center ${sidebarCollapsed ? 'flex-col gap-3 justify-center' : 'justify-between px-2'}`}>
+          {/* Logo Brand & Top Sidebar Toggle */}
+          <div className={`flex items-center ${sidebarCollapsed ? 'flex-col gap-2 justify-center' : 'justify-between px-2'}`}>
             <div 
-              className="flex items-center gap-3 cursor-pointer" 
+              className="flex items-center gap-2 cursor-pointer" 
               onClick={() => setCurrentPage(user ? 'dashboard' : 'home')}
             >
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-accent-indigo to-accent-purple flex items-center justify-center text-white shadow-lg shrink-0 transition-transform hover:scale-105">
-                <Flame className="w-5.5 h-5.5 fill-white text-white" />
+              <div className="w-7 h-7 rounded-md bg-accent flex items-center justify-center text-accent-foreground shrink-0">
+                <Dumbbell className="w-4 h-4" strokeWidth={1.75} />
               </div>
               {!sidebarCollapsed && (
-                <span className="font-heading font-extrabold text-xl tracking-tight text-white select-none animate-fade-in">
+                <span className="font-semibold text-sm tracking-tight text-text-primary select-none">
                   ForgeFit
                 </span>
               )}
             </div>
 
             <button
+              type="button"
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-              className="p-2 rounded-xl text-[#a0a0b8] hover:text-white hover:bg-white/5 transition-colors cursor-pointer shrink-0"
-              title={sidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+              className="p-1.5 rounded-md text-text-muted hover:text-text-primary hover:bg-surface-subtle transition-colors cursor-pointer shrink-0"
+              title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
-              {sidebarCollapsed ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
+              {sidebarCollapsed ? <ChevronRight className="w-4 h-4" strokeWidth={1.75} /> : <ChevronLeft className="w-4 h-4" strokeWidth={1.75} />}
             </button>
           </div>
 
           {/* Navigation Links */}
-          <nav className="space-y-1.5">
+          <nav className="space-y-0.5" aria-label="Sidebar">
             {sidebarLinks.map((link) => {
               const isActive = currentPage === link.id;
               const IconComp = link.icon;
               return (
                 <button
                   key={link.id}
+                  type="button"
                   onClick={() => setCurrentPage(link.id)}
-                  className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-4'} py-3 rounded-2xl text-sm font-black tracking-wide transition-all group cursor-pointer ${
+                  className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-2.5'} py-2 rounded-md text-sm font-medium transition-colors duration-150 cursor-pointer ${
                     isActive
-                      ? 'bg-white text-[#1e1f22] shadow-md font-extrabold'
-                      : 'text-[#a0a0b8] hover:text-white hover:bg-white/5'
+                      ? 'bg-accent-subtle text-accent'
+                      : 'text-text-secondary hover:text-text-primary hover:bg-surface-subtle'
                   }`}
                   title={sidebarCollapsed ? link.label : undefined}
                 >
-                  <div className="flex items-center gap-3">
-                    <IconComp className={`w-4.5 h-4.5 ${isActive ? 'text-[#1e1f22]' : 'text-[#a0a0b8] group-hover:text-white'}`} />
+                  <div className="flex items-center gap-2.5">
+                    <IconComp className="w-4 h-4 shrink-0" strokeWidth={1.75} />
                     {!sidebarCollapsed && <span>{link.label}</span>}
                   </div>
-                  {!sidebarCollapsed && link.badge && (
-                    <span className={`px-2 py-0.5 rounded-full text-[9px] font-black tracking-wide ${isActive ? 'bg-[#d6fa46] text-[#1e1f22]' : 'bg-[#d6fa46]/20 text-[#d6fa46] group-hover:bg-[#d6fa46] group-hover:text-[#1e1f22] transition-colors'}`}>
-                      {link.badge}
-                    </span>
-                  )}
                 </button>
               );
             })}
           </nav>
         </div>
 
-        {/* Gamified User Profile Section */}
         <SidebarProfile user={user} sidebarCollapsed={sidebarCollapsed} />
 
-        {/* Collapse, Sync and Sign Out Buttons bottom area */}
-        <div className="pt-4 border-t border-accent-purple/10 space-y-1.5">
+        {/* Sync and Sign Out */}
+        <div className="pt-3 border-t border-border space-y-0.5">
           {user && (
             <>
-              {/* Sync Local Data Button */}
               <button
+                type="button"
                 onClick={handleSyncData}
-                className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center px-0' : 'px-4'} py-3 rounded-2xl text-sm font-black tracking-wide text-accent-cyan hover:bg-accent-cyan/10 transition-all cursor-pointer`}
-                title={sidebarCollapsed ? "Sync Local Data" : undefined}
+                className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center px-0' : 'px-2.5'} py-2 rounded-md text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-subtle transition-colors cursor-pointer`}
+                title={sidebarCollapsed ? 'Sync local data' : undefined}
               >
-                <div className="flex items-center gap-3">
-                  <RefreshCw className="w-4.5 h-4.5 text-accent-cyan" />
-                  {!sidebarCollapsed && <span>Sync Local Data</span>}
+                <div className="flex items-center gap-2.5">
+                  <RefreshCw className="w-4 h-4" strokeWidth={1.75} />
+                  {!sidebarCollapsed && <span>Sync data</span>}
                 </div>
               </button>
 
-              {/* Sign Out Button */}
               <button
+                type="button"
                 onClick={handleSignOut}
-                className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center px-0' : 'px-4'} py-3 rounded-2xl text-sm font-black tracking-wide text-[#ff5c5c] hover:bg-[#ff5c5c]/10 transition-all cursor-pointer`}
-                title={sidebarCollapsed ? "Sign Out" : undefined}
+                className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center px-0' : 'px-2.5'} py-2 rounded-md text-xs font-medium text-danger hover:bg-danger-subtle transition-colors cursor-pointer`}
+                title={sidebarCollapsed ? 'Sign out' : undefined}
               >
-                <div className="flex items-center gap-3">
-                  <LogOut className="w-4.5 h-4.5 text-[#ff5c5c]" />
-                  {!sidebarCollapsed && <span>Sign Out</span>}
+                <div className="flex items-center gap-2.5">
+                  <LogOut className="w-4 h-4" strokeWidth={1.75} />
+                  {!sidebarCollapsed && <span>Sign out</span>}
                 </div>
               </button>
             </>
           )}
-
-          <button
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center px-0' : 'px-4'} py-3 rounded-2xl text-sm font-black tracking-wide text-[#a0a0b8] hover:text-white hover:bg-white/5 transition-all cursor-pointer`}
-            title={sidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-          >
-            <div className="flex items-center gap-3">
-              {sidebarCollapsed ? (
-                <ChevronRight className="w-4.5 h-4.5 text-[#a0a0b8]" />
-              ) : (
-                <>
-                  <ChevronLeft className="w-4.5 h-4.5 text-[#a0a0b8]" />
-                  <span>Collapse Sidebar</span>
-                </>
-              )}
-            </div>
-          </button>
         </div>
-
       </aside>
 
       {/* Main Container Right Side */}
-      <div className="flex-grow flex flex-col min-h-screen relative overflow-hidden lg:p-3 pb-[100px] lg:pb-0">
+      <div className="flex-grow flex flex-col min-h-screen relative overflow-hidden pb-20 lg:pb-0">
         
-        {/* Inner Panel container */}
-        <div className={`flex-1 rounded-none lg:rounded-[2.5rem] shadow-2xl flex flex-col overflow-y-auto min-h-[calc(100vh-1.5rem)] transition-colors duration-300 ${resolvedTheme === 'light' ? 'bg-[#f8fafc] text-[#0f172a]' : 'bg-[#0d0d15] text-[#ededed]'}`}>
+        <div className="flex-1 flex flex-col overflow-y-auto min-h-screen bg-background text-text-primary">
           
           {/* Top Header Panel */}
-          <header className="px-4 sm:px-6 pt-4 sm:pt-6 pb-2.5 flex items-center justify-between gap-2 sm:gap-4 border-b border-black/[0.02]">
+          <header className="px-4 sm:px-6 py-3 flex items-center justify-between gap-3 border-b border-border bg-surface">
             
             {/* Mobile Brand Logo */}
             <div 
-              className="lg:hidden flex items-center gap-2.5 cursor-pointer select-none order-1 shrink-0"
+              className="lg:hidden flex items-center gap-2 cursor-pointer select-none order-1 shrink-0"
               onClick={() => setCurrentPage(user ? 'dashboard' : 'home')}
             >
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent-indigo to-accent-purple flex items-center justify-center text-white shadow-md shrink-0">
-                <Flame className="w-5 h-5 fill-white text-white" />
+              <div className="w-7 h-7 rounded-md bg-accent flex items-center justify-center text-accent-foreground shrink-0">
+                <Dumbbell className="w-4 h-4" strokeWidth={1.75} />
               </div>
-              <span className={`font-heading font-extrabold text-lg tracking-tight ${resolvedTheme === 'light' ? 'text-[#1e1f22]' : 'text-white'}`}>
+              <span className="font-semibold text-sm tracking-tight text-text-primary">
                 ForgeFit
               </span>
             </div>
 
             {/* User Profile Widget */}
             <div className="relative order-3 lg:order-1">
-
               <div 
-                className="flex items-center gap-1.5 sm:gap-3 p-1 sm:p-1.5 pr-1 sm:pr-4.5 rounded-full bg-white border border-gray-200/50 hover:border-gray-300 shadow-sm cursor-pointer select-none transition-all"
+                className="flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-surface-subtle border border-border hover:border-border-strong cursor-pointer select-none transition-colors"
                 onClick={() => {
                   if (user) {
                     setCurrentPage('profile');
@@ -917,47 +893,41 @@ export default function MainAppContent({ user, setUser, currentPage, setCurrentP
                     <img 
                       src={user.avatar_url} 
                       alt={user.name} 
-                      className="w-10 h-10 rounded-full border border-[#a389f4]/40 object-cover shrink-0"
+                      className="w-6 h-6 rounded-full border border-border object-cover shrink-0"
                     />
                   ) : (
-                    <div className="w-10 h-10 rounded-full bg-[#a389f4]/20 border border-[#a389f4]/40 flex items-center justify-center text-[#a389f4] font-black text-sm shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-accent-subtle border border-accent/30 flex items-center justify-center text-accent font-semibold text-xs shrink-0">
                       {user.name.charAt(0).toUpperCase()}
                     </div>
                   )
                 ) : (
-                  <div className="w-10 h-10 rounded-full bg-gray-50 border border-gray-200 flex items-center justify-center text-[#1e1f22] font-black text-sm shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-surface border border-border flex items-center justify-center text-text-secondary font-medium text-xs shrink-0">
                     G
                   </div>
                 )}
                 
                 <div className="text-left shrink-0 hidden sm:block">
-                  <h4 className="font-heading font-black text-xs text-[#1e1f22] leading-tight flex items-center gap-1">
-                    {user ? user.name : 'Guest User'}
-                  </h4>
-                  <span className="text-[10px] text-text-secondary font-bold block leading-none mt-0.5">
-                    {user ? user.email : 'Click to sign in'}
+                  <span className="text-xs font-medium text-text-primary block leading-tight">
+                    {user ? user.name : 'Guest'}
                   </span>
                 </div>
               </div>
             </div>
 
-
-
-            {/* Right Header: Notification & Date (only shown on dashboard) */}
+            {/* Right Header: Date (only shown on dashboard) */}
             {currentPage === 'dashboard' && (
-              <div className="flex items-center gap-1.5 sm:gap-4 order-2 lg:order-3">
-
-                {/* Date Selection with calendar dropdown */}
+              <div className="flex items-center gap-2 order-2 lg:order-3">
                 <div className="relative shrink-0">
                   <button
+                    type="button"
                     onClick={() => {
                       setCalendarOpen(!calendarOpen);
                       setCalendarMonth(selectedDate.getMonth());
                       setCalendarYear(selectedDate.getFullYear());
                     }}
-                    className="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-white border border-gray-200/50 hover:border-gray-300 font-bold text-[9px] sm:text-[10px] tracking-wide uppercase shadow-sm flex items-center gap-1 sm:gap-1.5 cursor-pointer select-none text-[#1e1f22]"
+                    className="px-2.5 py-1.5 rounded-md bg-surface-subtle border border-border hover:border-border-strong font-medium text-xs flex items-center gap-1.5 cursor-pointer select-none text-text-primary tabular-nums"
                   >
-                    <Calendar className="w-3.5 h-3.5 text-text-secondary" />
+                    <Calendar className="w-3.5 h-3.5 text-text-muted" strokeWidth={1.75} />
                     <span>
                       {selectedDate.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </span>
@@ -966,10 +936,10 @@ export default function MainAppContent({ user, setUser, currentPage, setCurrentP
                   {calendarOpen && (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setCalendarOpen(false)} />
-                      <div className="absolute left-1/2 -translate-x-1/2 lg:left-auto lg:translate-x-0 lg:right-0 mt-2 w-64 rounded-2xl bg-white border border-gray-150 p-4 shadow-2xl z-50 animate-slide-up text-[#1e1f22]">
-                        {/* Calendar Header */}
-                        <div className="flex items-center justify-between mb-3">
+                      <div className="absolute left-1/2 -translate-x-1/2 lg:left-auto lg:translate-x-0 lg:right-0 mt-2 w-64 rounded-lg bg-surface border border-border p-3 z-50 text-text-primary">
+                        <div className="flex items-center justify-between mb-2">
                           <button
+                            type="button"
                             onClick={() => {
                               if (calendarMonth === 0) {
                                 setCalendarMonth(11);
@@ -978,14 +948,15 @@ export default function MainAppContent({ user, setUser, currentPage, setCurrentP
                                 setCalendarMonth(prev => prev - 1);
                               }
                             }}
-                            className="p-1 rounded-lg hover:bg-gray-100 border border-gray-200 transition-all cursor-pointer text-[#1e1f22]"
+                            className="p-1 rounded-md hover:bg-surface-subtle border border-border cursor-pointer"
                           >
-                            <ChevronLeft className="w-3.5 h-3.5" />
+                            <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
                           </button>
-                          <span className="font-heading font-black text-xs text-[#1e1f22]">
+                          <span className="font-semibold text-xs text-text-primary">
                             {new Date(calendarYear, calendarMonth).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
                           </span>
                           <button
+                            type="button"
                             onClick={() => {
                               if (calendarMonth === 11) {
                                 setCalendarMonth(0);
@@ -994,23 +965,21 @@ export default function MainAppContent({ user, setUser, currentPage, setCurrentP
                                 setCalendarMonth(prev => prev + 1);
                               }
                             }}
-                            className="p-1 rounded-lg hover:bg-gray-100 border border-gray-200 transition-all cursor-pointer text-[#1e1f22]"
+                            className="p-1 rounded-md hover:bg-surface-subtle border border-border cursor-pointer"
                           >
-                            <ChevronRight className="w-3.5 h-3.5" />
+                            <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.75} />
                           </button>
                         </div>
 
-                        {/* Weekday headers */}
-                        <div className="grid grid-cols-7 gap-1 text-center text-[9px] text-text-muted font-bold uppercase tracking-wider mb-2">
+                        <div className="grid grid-cols-7 gap-1 text-center text-[10px] text-text-muted font-medium mb-1">
                           {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((label, idx) => (
                             <div key={idx}>{label}</div>
                           ))}
                         </div>
 
-                        {/* Days Grid */}
                         <div className="grid grid-cols-7 gap-1">
                           {getCalendarGrid(calendarMonth, calendarYear).map((dayDate, idx) => {
-                            if (!dayDate) return <div key={idx} className="aspect-square bg-transparent"></div>;
+                            if (!dayDate) return <div key={idx} className="aspect-square" />;
                             const isSelected = selectedDate.getDate() === dayDate.getDate() &&
                                               selectedDate.getMonth() === dayDate.getMonth() &&
                                               selectedDate.getFullYear() === dayDate.getFullYear();
@@ -1020,17 +989,17 @@ export default function MainAppContent({ user, setUser, currentPage, setCurrentP
                             return (
                               <button
                                 key={idx}
+                                type="button"
                                 onClick={() => {
                                   setSelectedDate(dayDate);
                                   setCalendarOpen(false);
-                                  showToast(`Selected date: ${dayDate.toLocaleDateString()}`, 'info');
                                 }}
-                                className={`aspect-square rounded-lg text-xs font-bold flex items-center justify-center transition-all cursor-pointer select-none ${
+                                className={`aspect-square rounded-md text-xs font-medium tabular-nums flex items-center justify-center transition-colors cursor-pointer ${
                                   isSelected
-                                    ? 'bg-gradient-to-br from-accent-indigo to-accent-purple text-white shadow-md'
+                                    ? 'bg-accent text-accent-foreground'
                                     : isToday
-                                      ? 'bg-accent-cyan/10 border border-accent-cyan/30 text-accent-cyan hover:bg-accent-cyan/20'
-                                      : 'hover:bg-gray-150 text-text-secondary hover:text-[#1e1f22]'
+                                      ? 'bg-accent-subtle text-accent border border-accent/30'
+                                      : 'hover:bg-surface-subtle text-text-secondary hover:text-text-primary'
                                 }`}
                               >
                                 {dayDate.getDate()}
@@ -1039,24 +1008,24 @@ export default function MainAppContent({ user, setUser, currentPage, setCurrentP
                           })}
                         </div>
 
-                        {/* Quick controls */}
-                        <div className="mt-3 pt-2.5 border-t border-gray-100 flex justify-between">
+                        <div className="mt-2.5 pt-2 border-t border-border flex justify-between">
                           <button
+                            type="button"
                             onClick={() => {
                               const today = new Date();
                               setSelectedDate(today);
                               setCalendarMonth(today.getMonth());
                               setCalendarYear(today.getFullYear());
                               setCalendarOpen(false);
-                              showToast('Reset to today', 'info');
                             }}
-                            className="text-[10px] font-black text-accent-purple hover:underline cursor-pointer"
+                            className="text-xs font-medium text-accent hover:underline cursor-pointer"
                           >
                             Today
                           </button>
                           <button
+                            type="button"
                             onClick={() => setCalendarOpen(false)}
-                            className="text-[10px] font-black text-text-secondary hover:text-[#1e1f22] cursor-pointer"
+                            className="text-xs font-medium text-text-muted hover:text-text-primary cursor-pointer"
                           >
                             Close
                           </button>
@@ -1066,30 +1035,30 @@ export default function MainAppContent({ user, setUser, currentPage, setCurrentP
                   )}
                 </div>
 
-                {/* Filter Selector */}
                 <div className="relative shrink-0">
                   <button
+                    type="button"
                     onClick={() => setFilterDropdownOpen(!filterDropdownOpen)}
-                    className="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-white border border-gray-200/50 hover:border-gray-300 font-bold text-[9px] sm:text-xs shadow-sm flex items-center gap-0.5 sm:gap-1 cursor-pointer select-none text-[#1e1f22]"
+                    className="px-2.5 py-1.5 rounded-md bg-surface-subtle border border-border hover:border-border-strong font-medium text-xs flex items-center gap-1 cursor-pointer select-none text-text-primary"
                   >
                     <span>{currentFilter}</span>
-                    <ChevronDown className="w-3.5 h-3.5 text-text-secondary" />
+                    <ChevronDown className="w-3.5 h-3.5 text-text-muted" strokeWidth={1.75} />
                   </button>
 
                   {filterDropdownOpen && (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setFilterDropdownOpen(false)} />
-                      <div className="absolute right-0 mt-2 w-32 rounded-xl bg-white border border-gray-150 p-1.5 shadow-2xl z-50 animate-slide-up text-left">
+                      <div className="absolute right-0 mt-2 w-32 rounded-md bg-surface border border-border p-1 z-50 text-left">
                         {['Today', 'Weekly', 'Monthly', 'Yearly'].map(option => (
                           <button
                             key={option}
+                            type="button"
                             onClick={() => {
                               setCurrentFilter(option);
                               setFilterDropdownOpen(false);
-                              showToast(`Dashboard filtered to ${option}`, 'info');
                             }}
-                            className={`w-full px-2.5 py-2 rounded-lg text-xs font-bold text-left cursor-pointer transition-colors ${
-                              currentFilter === option ? 'bg-gray-50 text-[#1e1f22]' : 'text-text-secondary hover:bg-gray-50 hover:text-[#1e1f22]'
+                            className={`w-full px-2.5 py-1.5 rounded-sm text-xs font-medium text-left cursor-pointer transition-colors ${
+                              currentFilter === option ? 'bg-accent-subtle text-accent' : 'text-text-secondary hover:bg-surface-subtle hover:text-text-primary'
                             }`}
                           >
                             {option}
@@ -1099,10 +1068,8 @@ export default function MainAppContent({ user, setUser, currentPage, setCurrentP
                     </>
                   )}
                 </div>
-
               </div>
             )}
-
           </header>
 
           {/* Active SPA Tab Container */}
@@ -1110,38 +1077,32 @@ export default function MainAppContent({ user, setUser, currentPage, setCurrentP
             
             {/* Active Workout Saved Session Resume Banner */}
             {savedSession && currentPage !== 'tracker' && (
-              <div className="w-full max-w-4xl mx-auto px-6 pt-4 animate-slide-down">
-                <div className="relative group overflow-hidden rounded-2xl p-0.5 bg-gradient-to-r from-accent-indigo via-accent-purple to-accent-cyan shadow-md">
-                  <div className="rounded-[14px] p-4 bg-[#15161b]/95 flex flex-col md:flex-row items-center justify-between gap-4 text-white">
-                    <div className="flex items-center gap-4 text-left w-full md:w-auto">
-                      <div className="w-9 h-9 rounded-xl bg-accent-purple/10 border border-accent-purple/20 flex items-center justify-center text-accent-purple text-lg shrink-0 animate-pulse">
-                        ⚡
-                      </div>
-                      <div>
-                        <span className="text-[9px] text-accent-cyan uppercase tracking-wider font-extrabold block">Unfinished Session Paused</span>
-                        <h4 className="font-heading font-extrabold text-xs text-white mt-0.5">
-                           Resume "{savedSession.workout?.name || 'Workout Session'}"?
-                        </h4>
-                        <p className="text-[10px] text-text-secondary mt-0.5">
-                          Paused at {Math.floor(savedSession.elapsedSeconds / 60)}m {savedSession.elapsedSeconds % 60}s · {savedSession.loggedExercises?.length || 0} exercises tracked
-                        </p>
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-center gap-3 w-full md:w-auto justify-end shrink-0">
-                      <button
-                        onClick={handleDiscardSavedSession}
-                        className="px-4 py-2 rounded-xl bg-white/5 hover:bg-accent-rose/10 hover:text-accent-rose border border-white/5 text-text-secondary font-bold text-[10px] tracking-wide transition-all cursor-pointer text-center"
-                      >
-                        Discard
-                      </button>
-                      <button
-                        onClick={handleResumeSavedSession}
-                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-accent-indigo to-accent-purple hover:opacity-90 text-white font-extrabold text-[10px] tracking-wide transition-all cursor-pointer text-center text-white"
-                      >
-                        Resume Session
-                      </button>
-                    </div>
+              <div className="w-full max-w-5xl mx-auto px-4 pt-4">
+                <div className="rounded-lg p-3.5 bg-surface border border-accent/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <span className="text-xs font-medium text-accent block">Paused workout</span>
+                    <p className="text-sm font-medium text-text-primary">
+                      {savedSession.workout?.name || 'Workout session'} ·{' '}
+                      <span className="tabular-nums text-text-muted">
+                        {Math.floor(savedSession.elapsedSeconds / 60)}m {savedSession.elapsedSeconds % 60}s
+                      </span>
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleDiscardSavedSession}
+                      className="px-3 py-1.5 rounded-md bg-surface-subtle border border-border text-xs font-medium text-text-secondary hover:text-danger cursor-pointer"
+                    >
+                      Discard
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleResumeSavedSession}
+                      className="px-3 py-1.5 rounded-md bg-accent text-accent-foreground text-xs font-medium hover:bg-accent-hover cursor-pointer"
+                    >
+                      Resume
+                    </button>
                   </div>
                 </div>
               </div>
@@ -1163,61 +1124,58 @@ export default function MainAppContent({ user, setUser, currentPage, setCurrentP
             )}
 
             {currentPage === 'home' && (
-              <div className="max-w-6xl mx-auto px-6 py-12 space-y-16 animate-fade-in">
-                {/* Hero Section */}
-                <div className="text-center space-y-6 max-w-3xl mx-auto relative">
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1e1f22]/5 border border-black/10 text-xs font-semibold text-text-secondary select-none">
-                    <span className="w-2 h-2 rounded-full bg-accent-cyan animate-pulse"></span>
-                    Smart Training Assistant
-                  </div>
-
-                  <h1 className="font-heading font-black text-4xl sm:text-5xl text-[#1e1f22] tracking-tight leading-tight">
-                    Build Your Perfect <span className="text-[#a389f4]">Workout</span>
+              <div className="max-w-3xl mx-auto px-4 py-12 space-y-8">
+                <div className="space-y-3 border-b border-border pb-6">
+                  <h1 className="text-xl font-semibold text-text-primary">
+                    ForgeFit
                   </h1>
-
-                  <p className="text-text-secondary text-xs sm:text-sm max-w-xl mx-auto leading-relaxed font-semibold">
-                    Instantly generate personalized workouts and weekly routines tailored to your target muscles, splits, and equipment availability.
+                  <p className="text-sm text-text-secondary max-w-lg">
+                    Log sets, reps, weight, meals, and weekly training routines. Works offline with local storage or syncs when signed in.
                   </p>
-
-                  <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
+                  <div className="flex flex-wrap gap-2 pt-2">
                     <button
+                      type="button"
                       onClick={() => {
                         setPlannerTab('workout');
                         setCurrentPage('planner');
                       }}
-                      className="px-7 py-3 rounded-2xl bg-[#1e1f22] hover:bg-[#2d2e33] text-white font-extrabold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer text-white"
+                      className="px-4 py-2 rounded-md bg-accent hover:bg-accent-hover text-accent-foreground text-sm font-medium transition-colors cursor-pointer"
                     >
-                      <Flame className="w-4 h-4 fill-white" />
-                      Generate Workout
+                      Generate workout
                     </button>
                     <button
+                      type="button"
                       onClick={() => {
                         setPlannerTab('routine');
                         setCurrentPage('planner');
                       }}
-                      className="px-7 py-3 rounded-2xl bg-white border border-gray-200 hover:border-gray-300 text-[#1e1f22] font-extrabold text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      className="px-4 py-2 rounded-md bg-surface border border-border hover:bg-surface-subtle text-text-primary text-sm font-medium transition-colors cursor-pointer"
                     >
-                      <Calendar className="w-4 h-4" />
-                      Build Routine
+                      Build routine
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAuthModalOpen(true)}
+                      className="px-4 py-2 rounded-md bg-transparent hover:bg-surface-subtle text-text-secondary text-sm font-medium transition-colors cursor-pointer"
+                    >
+                      Sign in
                     </button>
                   </div>
                 </div>
 
-                {/* Features Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {[
-                    { icon: Zap, title: 'AI-Powered Generation', desc: 'Smart algorithms create personalized workouts based on your goals, equipment, and preferences.' },
-                    { icon: Calendar, title: 'Weekly Routines', desc: 'Build complete training programs with progressive overload and proper recovery scheduling.' },
-                    { icon: Award, title: 'Track Progress', desc: 'Log workouts, track volume, monitor streaks, and visualize your fitness journey.' },
-                  ].map((feature, idx) => (
-                    <div key={idx} className="glass-card-hover glass-card p-6 text-center group">
-                      <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-accent-indigo to-accent-purple flex items-center justify-center text-white group-hover:scale-110 transition-transform">
-                        <feature.icon className="w-7 h-7" />
-                      </div>
-                      <h3 className="font-heading font-extrabold text-lg text-[#1e1f22] mb-2">{feature.title}</h3>
-                      <p className="text-text-secondary text-sm">{feature.desc}</p>
-                    </div>
-                  ))}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="border border-border rounded-lg bg-surface p-4 space-y-1">
+                    <h3 className="text-sm font-semibold text-text-primary">Workout logging</h3>
+                    <p className="text-xs text-text-muted">Dense set/rep/weight tables with previous performance inline.</p>
+                  </div>
+                  <div className="border border-border rounded-lg bg-surface p-4 space-y-1">
+                    <h3 className="text-sm font-semibold text-text-primary">Plan generation</h3>
+                    <p className="text-xs text-text-muted">Single-session and weekly split builder with swap &amp; edit.</p>
+                  </div>
+                  <div className="border border-border rounded-lg bg-surface p-4 space-y-1">
+                    <h3 className="text-sm font-semibold text-text-primary">Nutrition &amp; progress</h3>
+                    <p className="text-xs text-text-muted">Daily macro bars, meal groups, bodyweight trend, and PRs.</p>
+                  </div>
                 </div>
               </div>
             )}
@@ -1314,7 +1272,7 @@ export default function MainAppContent({ user, setUser, currentPage, setCurrentP
             ? 'bg-accent-rose border-accent-rose'
             : toast.type === 'info'
             ? 'bg-accent-indigo border-accent-indigo'
-            : 'bg-[#15161b] border-white/10';
+            : 'bg-surface border-border';
 
           return (
             <div

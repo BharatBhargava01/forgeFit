@@ -1,15 +1,14 @@
 'use client';
 
 import React from 'react';
-import { 
-  LayoutDashboard, 
-  Calendar, 
-  Apple, 
-  FolderHeart, 
-  User, 
-  Flame, 
-  Zap,
-  Dumbbell
+import {
+  LayoutDashboard,
+  Calendar,
+  Apple,
+  FolderHeart,
+  User,
+  Dumbbell,
+  Play,
 } from 'lucide-react';
 
 export default function BottomNav({
@@ -19,64 +18,55 @@ export default function BottomNav({
   activeWorkout,
   savedSession,
   onOpenAuth,
-  resolvedTheme,
 }) {
-  // Define nav links dynamically based on user auth status
+  // Max 5 primary destinations on mobile
   const navItems = user
     ? [
         { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
         { id: 'planner', label: 'Planner', icon: Calendar },
-        { id: 'create', label: 'Exercises', icon: Dumbbell },
         { id: 'nutrition', label: 'Nutrition', icon: Apple },
         { id: 'library', label: 'Library', icon: FolderHeart },
-        { id: 'profile', label: 'Profile', icon: User },
+        { id: 'profile', label: 'Progress', icon: User },
       ]
     : [
-        { id: 'home', label: 'Home', icon: Flame },
+        { id: 'home', label: 'Home', icon: Dumbbell },
         { id: 'planner', label: 'Planner', icon: Calendar },
         { id: 'library', label: 'Library', icon: FolderHeart },
-        { id: 'auth', label: 'Sign In', icon: User, isAuthTrigger: true },
+        { id: 'auth', label: 'Sign in', icon: User, isAuthTrigger: true },
       ];
 
   const hasActiveSession = !!(activeWorkout || savedSession);
 
   return (
     <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 pointer-events-none">
-      
-      {/* Floating Active Workout Pill (if a workout is actively in progress or paused) */}
+      {/* Slim Active Workout Resume Bar */}
       {hasActiveSession && currentPage !== 'tracker' && (
-        <div className="px-4 mb-2 pointer-events-auto flex justify-center animate-slide-up">
+        <div className="px-3 mb-2 pointer-events-auto flex justify-center">
           <button
+            type="button"
             onClick={() => setCurrentPage('tracker')}
-            className="w-full max-w-sm py-2.5 px-4 rounded-2xl bg-gradient-to-r from-accent-indigo via-accent-purple to-accent-cyan text-white shadow-xl flex items-center justify-between border border-white/20 active:scale-98 transition-all cursor-pointer"
+            className="w-full max-w-md min-h-[44px] px-3.5 py-2 rounded-md bg-surface border border-accent/40 text-text-primary flex items-center justify-between transition-colors duration-150 hover:bg-surface-subtle cursor-pointer"
           >
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center text-white shrink-0 animate-pulse">
-                <Zap className="w-4 h-4 fill-white" />
-              </div>
-              <div className="text-left">
-                <span className="text-[10px] font-black uppercase tracking-wider text-accent-cyan block leading-tight">
-                  Active Workout
-                </span>
-                <span className="text-xs font-extrabold truncate block max-w-[170px] text-white">
-                  {activeWorkout?.name || savedSession?.workout?.name || 'Session in Progress'}
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
+              <div className="text-left min-w-0">
+                <span className="text-xs font-medium text-text-primary truncate block">
+                  {activeWorkout?.name || savedSession?.workout?.name || 'Active workout'}
                 </span>
               </div>
             </div>
-            <div className="px-3 py-1 rounded-xl bg-white/20 text-[10px] font-black tracking-wide uppercase text-white shrink-0">
-              Resume →
-            </div>
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-accent shrink-0">
+              <Play className="w-3.5 h-3.5" strokeWidth={1.75} />
+              Resume
+            </span>
           </button>
         </div>
       )}
 
-      {/* Main Glassmorphic Bottom Navigation Bar */}
-      <nav 
-        className={`pointer-events-auto border-t shadow-2xl transition-colors duration-300 ${
-          resolvedTheme === 'light'
-            ? 'bg-white/90 border-gray-200/80 text-[#0f172a]'
-            : 'bg-[#0a0a0f]/90 border-white/10 text-[#ededed]'
-        } backdrop-blur-xl pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 px-2`}
+      {/* Flat Bottom Navigation */}
+      <nav
+        aria-label="Primary"
+        className="pointer-events-auto bg-surface border-t border-border pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 px-2"
       >
         <div className="max-w-md mx-auto flex items-center justify-around">
           {navItems.map((item) => {
@@ -86,6 +76,7 @@ export default function BottomNav({
             return (
               <button
                 key={item.id}
+                type="button"
                 onClick={() => {
                   if (item.isAuthTrigger) {
                     onOpenAuth();
@@ -93,40 +84,15 @@ export default function BottomNav({
                     setCurrentPage(item.id);
                   }
                 }}
-                className={`relative flex flex-col items-center justify-center flex-1 py-1 px-2 rounded-2xl transition-all duration-200 cursor-pointer active:scale-95 ${
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex flex-col items-center justify-center flex-1 min-h-[44px] py-1 px-2 rounded-md transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer ${
                   isActive
-                    ? 'text-accent-purple font-extrabold'
-                    : resolvedTheme === 'light'
-                    ? 'text-slate-500 hover:text-slate-900'
-                    : 'text-[#a0a0b8] hover:text-white'
+                    ? 'text-accent'
+                    : 'text-text-muted hover:text-text-primary'
                 }`}
               >
-                {/* Active Indicator Top Glow Bar */}
-                {isActive && (
-                  <span className="absolute -top-2 w-8 h-1 rounded-full bg-gradient-to-r from-accent-indigo to-accent-purple shadow-[0_0_12px_rgba(163,137,244,0.8)] animate-fade-in" />
-                )}
-
-                {/* Icon with scaling effect */}
-                <div
-                  className={`p-1 rounded-xl transition-transform duration-200 ${
-                    isActive
-                      ? 'scale-110 text-accent-purple'
-                      : 'scale-100'
-                  }`}
-                >
-                  <IconComp className="w-5 h-5" />
-                </div>
-
-                {/* Label */}
-                <span
-                  className={`text-[10px] tracking-tight leading-none mt-1 font-bold ${
-                    isActive
-                      ? 'text-accent-purple font-extrabold'
-                      : resolvedTheme === 'light'
-                      ? 'text-slate-600'
-                      : 'text-[#a0a0b8]'
-                  }`}
-                >
+                <IconComp className="w-5 h-5" strokeWidth={1.75} />
+                <span className="text-[11px] font-medium leading-none mt-1">
                   {item.label}
                 </span>
               </button>
